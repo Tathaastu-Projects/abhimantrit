@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PurchaseConversion } from "@/components/analytics/PurchaseConversion";
 
 type Props = {
   searchParams: Promise<{ orderNumber?: string }>;
@@ -9,6 +10,7 @@ export default async function OrderSuccessPage({ searchParams }: Props) {
 
   return (
     <div className="container-pad py-20 text-center">
+      <PurchaseConversion orderNumber={orderNumber} />
       <p className="text-xs uppercase tracking-[0.2em] text-brass">Order placed</p>
       <h1 className="mt-3 font-display text-4xl md:text-5xl">Thank you for your order</h1>
       {orderNumber ? (

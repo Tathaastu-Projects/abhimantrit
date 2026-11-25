@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { trackGoogleAdsAddToCart } from "@/lib/analytics";
 
 export type CartItem = {
   productId: string;
@@ -40,6 +41,7 @@ export const useCartStore = create<CartState>()(
       items: [],
       addItem: (item) => {
         const qty = item.qty ?? 1;
+        let added = false;
         set((state) => {
           const existing = state.items.find((i) =>
             sameLine(i, item.productId, item.variantId),
@@ -48,6 +50,7 @@ export const useCartStore = create<CartState>()(
           if (existing) {
             return { items: state.items };
           }
+          added = true;
           return {
             items: [
               ...state.items,
@@ -58,6 +61,7 @@ export const useCartStore = create<CartState>()(
             ],
           };
         });
+        if (added) trackGoogleAdsAddToCart();
       },
       removeItem: (productId, variantId) => {
         set((state) => ({

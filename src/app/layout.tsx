@@ -1,17 +1,34 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { CartSync } from "@/components/cart/CartSync";
 import { ApplyVideoSpeed } from "@/components/layout/ApplyVideoSpeed";
 import { HomeKeepAlive } from "@/components/home/HomeKeepAlive";
+import { GoogleTags } from "@/components/analytics/GoogleTags";
+import { MetaPixel } from "@/components/analytics/MetaPixel";
+import { MetaPageView } from "@/components/analytics/MetaPageView";
 import { getStoreMenu, getStoreMeta } from "@/lib/api";
+import {
+  FACEBOOK_DOMAIN_VERIFICATION,
+  GOOGLE_SITE_VERIFICATION,
+} from "@/lib/analytics";
 import { resolveBannerUrl } from "@/lib/format";
 import { buildPageMetadata } from "@/lib/seo";
 
 /** Default = Home SEO from Admin (meta title + description). */
 export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata("home");
+  const base = await buildPageMetadata("home");
+  return {
+    ...base,
+    verification: {
+      google: GOOGLE_SITE_VERIFICATION,
+      other: {
+        "facebook-domain-verification": FACEBOOK_DOMAIN_VERIFICATION,
+      },
+    },
+  };
 }
 
 export default async function RootLayout({
@@ -37,6 +54,11 @@ export default async function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col antialiased" suppressHydrationWarning>
+        <GoogleTags />
+        <MetaPixel />
+        <Suspense fallback={null}>
+          <MetaPageView />
+        </Suspense>
         <SiteHeader
           menu={menu}
           logoSrc={resolveBannerUrl(meta?.logoUrl) || ""}
