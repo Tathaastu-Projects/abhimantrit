@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { trackGoogleAdsPurchase } from "@/lib/analytics";
+import { trackPurchase } from "@/lib/analytics";
 
 type Props = {
   orderNumber?: string;
 };
 
-/** Google Ads Purchase conversion — once per orderNumber per browser session. */
+/** Google Ads + Meta Purchase — once per orderNumber per browser session. */
 export function PurchaseConversion({ orderNumber }: Props) {
   const fired = useRef(false);
 
@@ -25,7 +25,7 @@ export function PurchaseConversion({ orderNumber }: Props) {
     }
 
     fired.current = true;
-    trackGoogleAdsPurchase(id);
+    trackPurchase(id);
   }, [orderNumber]);
 
   return null;

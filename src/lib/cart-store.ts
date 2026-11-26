@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { trackGoogleAdsAddToCart } from "@/lib/analytics";
+import { trackAddToCart } from "@/lib/analytics";
 
 export type CartItem = {
   productId: string;
@@ -61,7 +61,14 @@ export const useCartStore = create<CartState>()(
             ],
           };
         });
-        if (added) trackGoogleAdsAddToCart();
+        if (added) {
+          trackAddToCart({
+            value: (item.unitSalePrice || 0) * Math.min(qty, item.maxQty ?? 99),
+            currency: "INR",
+            content_ids: [item.productId],
+            content_name: item.title,
+          });
+        }
       },
       removeItem: (productId, variantId) => {
         set((state) => ({

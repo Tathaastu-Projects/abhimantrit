@@ -35,3 +35,59 @@ export function trackMetaPageView() {
   if (typeof window === "undefined" || typeof window.fbq !== "function") return;
   window.fbq("track", "PageView");
 }
+
+/** Meta standard event — fires on every successful new cart line. */
+export function trackMetaAddToCart(opts?: {
+  value?: number;
+  currency?: string;
+  content_ids?: string[];
+  content_name?: string;
+}) {
+  if (typeof window === "undefined" || typeof window.fbq !== "function") return;
+  const payload: Record<string, unknown> = {
+    currency: opts?.currency || "INR",
+  };
+  if (typeof opts?.value === "number" && Number.isFinite(opts.value)) {
+    payload.value = opts.value;
+  }
+  if (opts?.content_ids?.length) payload.content_ids = opts.content_ids;
+  if (opts?.content_name) payload.content_name = opts.content_name;
+  window.fbq("track", "AddToCart", payload);
+}
+
+/** Meta standard Purchase — once per order (caller guards duplicates). */
+export function trackMetaPurchase(opts: {
+  transactionId: string;
+  value?: number;
+  currency?: string;
+}) {
+  if (typeof window === "undefined" || typeof window.fbq !== "function") return;
+  const payload: Record<string, unknown> = {
+    currency: opts.currency || "INR",
+  };
+  if (opts.transactionId) payload.order_id = opts.transactionId;
+  if (typeof opts.value === "number" && Number.isFinite(opts.value)) {
+    payload.value = opts.value;
+  } else {
+    // Meta expects value on Purchase; 0 keeps the event valid when total is unknown
+    payload.value = 0;
+  }
+  window.fbq("track", "Purchase", payload);
+}
+
+/** Google Ads + Meta AddToCart together. */
+export function trackAddToCart(opts?: {
+  value?: number;
+  currency?: string;
+  content_ids?: string[];
+  content_name?: string;
+}) {
+  trackGoogleAdsAddToCart();
+  trackMetaAddToCart(opts);
+}
+
+/** Google Ads + Meta Purchase together. */
+export function trackPurchase(transactionId: string, value?: number) {
+  trackGoogleAdsPurchase(transactionId);
+  trackMetaPurchase({ transactionId, value, currency: "INR" });
+}
