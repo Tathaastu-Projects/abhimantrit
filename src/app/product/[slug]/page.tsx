@@ -11,12 +11,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) return { title: "Product not found" };
+  const metaTitle = String(product.seo?.metaTitle || "").trim() || product.title;
+  const metaDescription =
+    String(product.seo?.metaDescription || "").trim() ||
+    stripHtml(product.shortDescription) ||
+    `Shop ${product.title} at Abhimantrit`;
   return {
-    title: product.seo?.metaTitle || product.title,
-    description:
-      product.seo?.metaDescription ||
-      stripHtml(product.shortDescription) ||
-      `Shop ${product.title} at Abhimantrit`,
+    title: {
+      absolute: metaTitle,
+    },
+    description: metaDescription,
+    openGraph: {
+      title: metaTitle,
+      description: metaDescription,
+      type: "website",
+    },
   };
 }
 

@@ -26,7 +26,7 @@ function toCategorySlide(b: StoreBanner, defaultTitle = ""): HeroSlide | null {
     title: [line1, line2],
     subtitle: b.subtitle?.trim() || "",
     cta: b.ctaLabel ? b.ctaLabel.trim() : "",
-    href: b.ctaHref || (b.category ? `/shop/${b.category}` : "#catalog"),
+    href: b.ctaHref || (b.category ? `/${b.category}` : "#catalog"),
   };
 }
 

@@ -11,7 +11,7 @@ function toSlide(banner: StoreBanner): HeroSlide | null {
   const href = banner.ctaHref
     ? shopCategoryHref(banner.ctaHref, banner.category)
     : banner.category
-      ? shopCategoryHref(`/shop/${banner.category}`, banner.category)
+      ? shopCategoryHref(`/${banner.category}`, banner.category)
       : "/shop";
   return {
     src: resolveBannerUrl(banner.imageUrl),

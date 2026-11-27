@@ -62,7 +62,7 @@ export function FaqAccordion({
           className={
             small
               ? "mt-3 grid grid-cols-1 gap-2"
-              : "mt-5 grid grid-cols-1 gap-3.5 md:mt-6 md:grid-cols-2 md:gap-4 md:gap-x-5"
+              : "mt-5 grid grid-cols-1 gap-3.5 md:mt-6 md:gap-4"
           }
         >
           {items.map((item, idx) => {

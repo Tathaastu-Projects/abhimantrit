@@ -347,10 +347,10 @@ export type ScreenToSpaceItem = {
   overlayTag?: string;
   videoUrl?: string;
   imageUrl?: string;
-  /** Shop category tab slug — click navigates to `/shop/{categorySlug}` */
+  /** Shop category tab slug — click navigates to `/{categorySlug}` */
   categorySlug?: string;
   categoryLabel?: string;
-  /** Canonical path e.g. `/shop/rudraksha` */
+  /** Canonical path e.g. `/rudraksha` */
   categoryHref?: string;
   isActive?: boolean;
   /** Latest products in this reel’s category (home API attaches up to 5) */

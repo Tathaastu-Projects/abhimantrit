@@ -6,7 +6,7 @@ import { titleCase } from "@/lib/format";
 const FALLBACK: HomeCategoryCard[] = FALLBACK_CATEGORIES.map((id) => ({
   id,
   label: titleCase(id),
-  href: `/shop/${id}`,
+  href: `/${id}`,
   productCount: 0,
   image: id === "photo-frames" ? "/pooja_essential_banner.svg" : "/home_banner.svg",
 }));
@@ -21,7 +21,7 @@ export function CategoryNav({ categories }: { categories?: HomeCategoryCard[] })
         {list.map((category) => (
           <Link
             key={category.id}
-            href={category.href || `/shop/${category.id}`}
+            href={category.href || `/${category.id}`}
             className="group relative flex min-h-[148px] items-center overflow-hidden rounded-2xl bg-mist px-6 py-5 transition hover:bg-[#f0efeb]"
           >
             <div className="relative z-10 max-w-[55%]">

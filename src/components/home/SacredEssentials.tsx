@@ -19,31 +19,31 @@ const FIGMA_CARDS: {
     id: "crystal",
     label: "Crystals & Stones",
     description: "Healing stones to balance energy and calm.",
-    href: "/shop/crystal",
+    href: "/tumbles",
   },
   {
     id: "rudraksha",
     label: "Rudraksha",
     description: "Authenticated beads for protection and focus.",
-    href: "/shop/rudraksha",
+    href: "/rudraksha",
   },
   {
     id: "gemstone",
     label: "Gemstones",
     description: "Lab-checked gems for intention and planet.",
-    href: "/shop/gemstone",
+    href: "/loose-stones",
   },
   {
     id: "yantra",
     label: "Yantras",
     description: "Sacred geometry for home and altar energy.",
-    href: "/shop/yantra",
+    href: "/photo-frames",
   },
   {
     id: "bracelet",
     label: "Bracelets & Malas",
     description: "Wearable pieces for prayer and everyday grace.",
-    href: "/shop/bracelet",
+    href: "/crystal-bracelets",
   },
 ];
 

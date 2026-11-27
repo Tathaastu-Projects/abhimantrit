@@ -31,27 +31,27 @@ type NavItem = {
 
 /** Figma main nav */
 const MAIN_NAV: NavItem[] = [
-  { id: "crystal-bracelets", label: "Crystal Bracelets", href: "/shop/crystal-bracelets" },
-  { id: "rudraksha", label: "Rudraksha", href: "/shop/rudraksha" },
-  { id: "crystal-anklets", label: "Crystal Anklets", href: "/shop/crystal-anklets" },
-  { id: "tumbles", label: "Tumbles", href: "/shop/tumbles" },
-  { id: "crystal-trees", label: "Crystal Trees", href: "/shop/crystal-trees" },
-  { id: "pyramids", label: "Pyramids", href: "/shop/pyramids" },
-  { id: "mala", label: "Mala", href: "/shop/mala" },
-  { id: "photo-frames", label: "Photo Frames", href: "/shop/photo-frames" },
+  { id: "crystal-bracelets", label: "Crystal Bracelets", href: "/crystal-bracelets" },
+  { id: "rudraksha", label: "Rudraksha", href: "/rudraksha" },
+  { id: "crystal-anklets", label: "Crystal Anklets", href: "/crystal-anklets" },
+  { id: "tumbles", label: "Tumbles", href: "/tumbles" },
+  { id: "crystal-trees", label: "Crystal Trees", href: "/crystal-trees" },
+  { id: "pyramids", label: "Pyramids", href: "/pyramids" },
+  { id: "mala", label: "Mala", href: "/mala" },
+  { id: "photo-frames", label: "Photo Frames", href: "/photo-frames" },
 ];
 
 function useActiveNavId() {
   const pathname = usePathname() || "/";
 
-  if (pathname === "/shop/crystal-bracelets") return "crystal-bracelets";
-  if (pathname === "/shop/rudraksha") return "rudraksha";
-  if (pathname === "/shop/crystal-anklets") return "crystal-anklets";
-  if (pathname === "/shop/tumbles") return "tumbles";
-  if (pathname === "/shop/crystal-trees") return "crystal-trees";
-  if (pathname === "/shop/pyramids") return "pyramids";
-  if (pathname === "/shop/mala") return "mala";
-  if (pathname === "/shop/photo-frames") return "photo-frames";
+  if (pathname === "/crystal-bracelets" || pathname === "/shop/crystal-bracelets") return "crystal-bracelets";
+  if (pathname === "/rudraksha" || pathname === "/shop/rudraksha") return "rudraksha";
+  if (pathname === "/crystal-anklets" || pathname === "/shop/crystal-anklets") return "crystal-anklets";
+  if (pathname === "/tumbles" || pathname === "/shop/tumbles") return "tumbles";
+  if (pathname === "/crystal-trees" || pathname === "/shop/crystal-trees") return "crystal-trees";
+  if (pathname === "/pyramids" || pathname === "/shop/pyramids") return "pyramids";
+  if (pathname === "/mala" || pathname === "/shop/mala") return "mala";
+  if (pathname === "/photo-frames" || pathname === "/shop/photo-frames") return "photo-frames";
 
   return null;
 }

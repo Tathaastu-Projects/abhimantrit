@@ -121,7 +121,7 @@ export function ProductDetail({
             Home
           </Link>
           <span className="mx-1.5 opacity-40">/</span>
-          <Link href={`/shop/${product.category}`} className="capitalize transition hover:text-forest">
+          <Link href={`/${product.category}`} className="capitalize transition hover:text-forest">
             {product.category}
           </Link>
           <span className="mx-1.5 opacity-40">/</span>

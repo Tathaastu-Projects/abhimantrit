@@ -108,7 +108,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   const categoryPages = FALLBACK_CATEGORIES.filter((c) => c !== "other").map((category) =>
-    entry(`/shop/${category}`, {
+    entry(`/${category}`, {
       changeFrequency: "daily",
       priority: 0.85,
       lastModified: now,

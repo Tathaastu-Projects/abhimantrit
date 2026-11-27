@@ -72,10 +72,10 @@ function resolveCategoryTab(item: ScreenToSpaceItem) {
 
 function categoryHref(item: ScreenToSpaceItem) {
   const tab = resolveCategoryTab(item);
-  if (tab) return `/shop/${tab.id}`;
+  if (tab) return `/${tab.id}`;
 
   const raw = normalizeSlug(item.categoryHref || item.categorySlug);
-  if (raw && raw !== "shop") return `/shop/${raw}`;
+  if (raw && raw !== "shop") return `/${raw.replace(/^shop\//, "")}`;
   return "/shop";
 }
 

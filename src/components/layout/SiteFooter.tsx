@@ -90,28 +90,28 @@ export function SiteFooter({ support }: Props) {
           <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-brass-soft">Shop</p>
           <ul className="mt-2 space-y-1 text-[12px] leading-snug text-white/80 md:text-[13px]">
             <li>
-              <Link href="/shop/crystal-bracelets">Crystal Bracelets</Link>
+              <Link href="/crystal-bracelets">Crystal Bracelets</Link>
             </li>
             <li>
-              <Link href="/shop/rudraksha">Rudraksha</Link>
+              <Link href="/rudraksha">Rudraksha</Link>
             </li>
             <li>
-              <Link href="/shop/crystal-anklets">Crystal Anklets</Link>
+              <Link href="/crystal-anklets">Crystal Anklets</Link>
             </li>
             <li>
-              <Link href="/shop/tumbles">Tumbles</Link>
+              <Link href="/tumbles">Tumbles</Link>
             </li>
             <li>
-              <Link href="/shop/crystal-trees">Crystal Trees</Link>
+              <Link href="/crystal-trees">Crystal Trees</Link>
             </li>
             <li>
-              <Link href="/shop/pyramids">Pyramids</Link>
+              <Link href="/pyramids">Pyramids</Link>
             </li>
             <li>
-              <Link href="/shop/mala">Mala</Link>
+              <Link href="/mala">Mala</Link>
             </li>
             <li>
-              <Link href="/shop/photo-frames">Photo Frames</Link>
+              <Link href="/photo-frames">Photo Frames</Link>
             </li>
           </ul>
         </div>

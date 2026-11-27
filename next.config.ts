@@ -55,7 +55,7 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns,
   },
-  // Old capitalized intention URLs → lowercase canonical paths
+  // Old URLs → canonical paths (intentions lowercase, categories without /shop)
   async redirects() {
     const intentions = [
       "Peace",
@@ -67,14 +67,38 @@ const nextConfig: NextConfig = {
       "Spirituality",
       "Love",
     ];
-    return intentions.map((name) => ({
-      source: `/intention/${name}`,
-      destination:
-        name === "Love" || name === "Relationship"
-          ? "/intention/relationship"
-          : `/intention/${name.toLowerCase()}`,
-      permanent: true,
-    }));
+    const categories = [
+      "crystal-bracelets",
+      "rudraksha",
+      "crystal-anklets",
+      "tumbles",
+      "crystal-trees",
+      "pyramids",
+      "loose-stones",
+      "mala",
+      "photo-frames",
+      "other",
+    ];
+    return [
+      ...intentions.map((name) => ({
+        source: `/intention/${name}`,
+        destination:
+          name === "Love" || name === "Relationship"
+            ? "/intention/relationship"
+            : `/intention/${name.toLowerCase()}`,
+        permanent: true,
+      })),
+      ...categories.map((slug) => ({
+        source: `/shop/${slug}`,
+        destination: `/${slug}`,
+        permanent: true,
+      })),
+      {
+        source: "/shop/:category",
+        destination: "/:category",
+        permanent: true,
+      },
+    ];
   },
   // Serve backend media from the storefront origin so logo/images work on
   // localhost and LAN IPs (avoids broken localhost:3024 img URLs in the browser).
