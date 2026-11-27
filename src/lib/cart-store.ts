@@ -19,6 +19,9 @@ export type CartItem = {
 
 type CartState = {
   items: CartItem[];
+  drawerOpen: boolean;
+  openDrawer: () => void;
+  closeDrawer: () => void;
   addItem: (item: Omit<CartItem, "qty"> & { qty?: number }) => void;
   removeItem: (productId: string, variantId?: string | null) => void;
   updateQty: (productId: string, variantId: string | null | undefined, qty: number) => void;
@@ -39,6 +42,9 @@ export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
+      drawerOpen: false,
+      openDrawer: () => set({ drawerOpen: true }),
+      closeDrawer: () => set({ drawerOpen: false }),
       addItem: (item) => {
         const qty = item.qty ?? 1;
         let added = false;
@@ -46,12 +52,13 @@ export const useCartStore = create<CartState>()(
           const existing = state.items.find((i) =>
             sameLine(i, item.productId, item.variantId),
           );
-          // Already in cart — do not add again from product cards / quick-add
+          // Already in cart — still open side cart so shopper can review
           if (existing) {
-            return { items: state.items };
+            return { items: state.items, drawerOpen: true };
           }
           added = true;
           return {
+            drawerOpen: true,
             items: [
               ...state.items,
               {
@@ -62,11 +69,22 @@ export const useCartStore = create<CartState>()(
           };
         });
         if (added) {
+          const quantity = Math.min(qty, item.maxQty ?? 99);
+          const price = item.unitSalePrice || 0;
           trackAddToCart({
-            value: (item.unitSalePrice || 0) * Math.min(qty, item.maxQty ?? 99),
+            value: price * quantity,
             currency: "INR",
             content_ids: [item.productId],
             content_name: item.title,
+            items: [
+              {
+                item_id: item.productId,
+                item_name: item.title,
+                price,
+                quantity,
+                item_variant: item.variantLabel || undefined,
+              },
+            ],
           });
         }
       },
@@ -96,6 +114,9 @@ export const useCartStore = create<CartState>()(
       hasItem: (productId, variantId) =>
         get().items.some((i) => sameLine(i, productId, variantId)),
     }),
-    { name: "tathaastu-cart-v1" },
+    {
+      name: "tathaastu-cart-v1",
+      partialize: (state) => ({ items: state.items }),
+    },
   ),
 );

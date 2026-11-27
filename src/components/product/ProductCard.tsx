@@ -125,7 +125,7 @@ export function ProductCard({
     if (stock <= 0 || inCart) return;
     addItem({
       productId: product._id,
-      slug: productUrlKey(product) || product.slug,
+      slug: productUrlKey(product),
       title: product.title,
       image: img.url,
       variantId: variant?._id || null,

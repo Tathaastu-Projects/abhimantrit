@@ -7,7 +7,7 @@ type Props = {
   orderNumber?: string;
 };
 
-/** Google Ads + Meta Purchase — once per orderNumber per browser session. */
+/** Google Ads conversion + GA4 `purchase` + Meta Purchase — once per order. */
 export function PurchaseConversion({ orderNumber }: Props) {
   const fired = useRef(false);
 

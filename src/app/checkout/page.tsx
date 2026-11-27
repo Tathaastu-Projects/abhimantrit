@@ -11,6 +11,7 @@ import {
   initiateEasebuzzPayment,
   validateCoupon,
 } from "@/lib/api";
+import { stashPurchaseValue } from "@/lib/analytics";
 import { formatINR } from "@/lib/format";
 import { checkoutLoginHref } from "@/lib/requireCheckoutLogin";
 import type { CouponValidation } from "@/types/product";
@@ -162,6 +163,8 @@ export default function CheckoutPage() {
       const order = res.data;
       createdOrderId = order.id;
       paymentToken = order.paymentToken || "";
+      // So success page can fire purchase with a real value (GA4 / Ads / Meta)
+      stashPurchaseValue(total);
 
       if (paymentMethod === "online") {
         if (!paymentToken) {

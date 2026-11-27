@@ -3,6 +3,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { getProductBySlug, getRelatedProducts } from "@/lib/api";
 import { ProductDetail } from "@/components/product/ProductDetail";
 import { productUrlKey } from "@/lib/format";
+import { stripHtml } from "@/lib/richText";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: product.seo?.metaTitle || product.title,
     description:
       product.seo?.metaDescription ||
-      product.shortDescription ||
+      stripHtml(product.shortDescription) ||
       `Shop ${product.title} at Abhimantrit`,
   };
 }
@@ -27,11 +28,12 @@ export default async function ProductPage({ params }: Props) {
   const canonical = productUrlKey(product);
   const current = decodeURIComponent(String(slug || "")).trim().toLowerCase();
 
-  // /product/new → /product/ne245hk when SKU is set
-  if (canonical && current && current !== canonical.toLowerCase()) {
+  // Always force /product/{slug} — never keep SKU or title-based URLs
+  if (!canonical) notFound();
+  if (current !== canonical) {
     permanentRedirect(`/product/${canonical}`);
   }
 
-  const related = await getRelatedProducts(canonical || slug, 8);
+  const related = await getRelatedProducts(canonical, 8);
   return <ProductDetail product={product} related={related} />;
 }

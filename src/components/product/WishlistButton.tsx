@@ -6,6 +6,7 @@ import {
   getWishlist,
   removeFromWishlist,
 } from "@/lib/api";
+import { trackAddToWishlist } from "@/lib/analytics";
 import { getGuestId, useAuthStore } from "@/lib/auth-store";
 import { cn } from "@/lib/cn";
 
@@ -67,6 +68,10 @@ export function WishlistButton({ productId }: { productId: string }) {
     try {
       if (next) {
         await addToWishlist(productId, auth);
+        trackAddToWishlist({
+          content_ids: [productId],
+          items: [{ item_id: productId, item_name: productId, quantity: 1 }],
+        });
       } else {
         await removeFromWishlist(productId, auth);
       }

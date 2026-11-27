@@ -313,16 +313,17 @@ function SiteHeaderShell({
             >
               <HeartIcon />
             </Link>
-            <Link
-              href="/cart"
+            <button
+              type="button"
               className={cn("header-icon-btn relative", transparent && "header-icon-btn--on-video")}
               aria-label="Cart"
+              onClick={() => useCartStore.getState().openDrawer()}
             >
               <CartIcon />
               <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-forest px-1 text-[10px] font-bold text-white">
                 {mounted ? count : 0}
               </span>
-            </Link>
+            </button>
             <SearchBox
               iconOnly
               placeholder="Search for products, rituals, or remedies..."

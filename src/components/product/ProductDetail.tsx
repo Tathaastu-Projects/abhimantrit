@@ -11,8 +11,10 @@ import { requireCheckoutLogin } from "@/lib/requireCheckoutLogin";
 import { ProductCarousel } from "@/components/home/ProductCarousel";
 import { WishlistButton } from "@/components/product/WishlistButton";
 import { ProductReviews } from "@/components/product/ProductReviews";
+import { RichHtml } from "@/components/product/RichHtml";
 import { FaqAccordion } from "@/components/home/FaqAccordion";
 import { cn } from "@/lib/cn";
+import { stripHtml } from "@/lib/richText";
 
 const TRUST = [
   { label: "Lab certified", hint: "Authenticity checked" },
@@ -40,8 +42,9 @@ export function ProductDetail({
   );
   const [variantId, setVariantId] = useState<string | undefined>(activeVariants[0]?._id);
   const [msg, setMsg] = useState("");
+  const [storyOpen, setStoryOpen] = useState(false);
 
-  // Keep address bar on SKU URL even if user opened an old title link
+  // Keep address bar on slug URL even if user opened an old link
   useEffect(() => {
     const want = productHref(product);
     if (!want || !pathname) return;
@@ -87,12 +90,16 @@ export function ProductDetail({
       return;
     }
     if (inCart) {
-      window.location.href = goCheckout ? "/checkout" : "/cart";
+      if (goCheckout) {
+        window.location.href = "/checkout";
+        return;
+      }
+      useCartStore.getState().openDrawer();
       return;
     }
     addItem({
       productId: product._id,
-      slug: productUrlKey(product) || product.slug,
+      slug: productUrlKey(product),
       title: product.title,
       image: resolveImageUrl(activeImage),
       variantId: selected?._id || null,
@@ -121,47 +128,49 @@ export function ProductDetail({
           <span className="text-ink">{product.title}</span>
         </nav>
 
-        {/* Two columns: gallery left, buy box + description right — each scrolls in viewport */}
+        {/* Gallery sticks while details scroll; after details end, page scrolls image away too */}
         <div className="grid w-full items-start gap-4 lg:grid-cols-2 lg:gap-6 xl:gap-8">
-          {/* Gallery */}
-          <div className="flex w-full min-w-0 items-start gap-2 sm:gap-2.5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
-            <div className="flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden rounded-2xl bg-[#f6f3ee] ring-1 ring-black/[0.04] aspect-square max-h-[min(58vh,480px)] lg:max-h-[min(70vh,520px)]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={resolveImageUrl(activeImage)}
-                alt={product.title}
-                className="max-h-full max-w-full object-contain object-center"
-              />
-            </div>
-
-            {images.length > 1 ? (
-              <div className="flex max-h-[min(58vh,480px)] w-[3.75rem] shrink-0 flex-col gap-1.5 overflow-y-auto overscroll-contain sm:w-[4.25rem] sm:gap-2 lg:max-h-[min(70vh,520px)]">
-                {images.slice(0, 8).map((img) => (
-                  <button
-                    key={img.url}
-                    type="button"
-                    onClick={() => setActiveImage(img.url)}
-                    className={cn(
-                      "flex aspect-square w-full shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#f6f3ee] ring-2 transition",
-                      activeImage === img.url
-                        ? "ring-forest"
-                        : "ring-transparent hover:ring-black/10",
-                    )}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={resolveImageUrl(img.url)}
-                      alt={img.alt || product.title}
-                      className="max-h-full max-w-full object-contain object-center"
-                    />
-                  </button>
-                ))}
+          {/* Gallery — sticky on desktop, full image always visible */}
+          <div className="w-full min-w-0 lg:sticky lg:top-20 lg:self-start">
+            <div className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-start gap-2 sm:gap-2.5">
+              <div className="flex aspect-square w-full max-h-[min(72vh,560px)] items-center justify-center overflow-hidden rounded-2xl bg-[#f6f3ee] ring-1 ring-black/[0.04]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={resolveImageUrl(activeImage)}
+                  alt={product.title}
+                  className="max-h-full max-w-full object-contain object-center"
+                />
               </div>
-            ) : null}
+
+              {images.length > 1 ? (
+                <div className="flex max-h-[min(72vh,560px)] w-[3.75rem] flex-col gap-1.5 overflow-y-auto overscroll-contain sm:w-[4.25rem] sm:gap-2">
+                  {images.slice(0, 8).map((img) => (
+                    <button
+                      key={img.url}
+                      type="button"
+                      onClick={() => setActiveImage(img.url)}
+                      className={cn(
+                        "flex aspect-square w-full shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#f6f3ee] ring-2 transition",
+                        activeImage === img.url
+                          ? "ring-forest"
+                          : "ring-transparent hover:ring-black/10",
+                      )}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={resolveImageUrl(img.url)}
+                        alt={img.alt || product.title}
+                        className="max-h-full max-w-full object-contain object-center"
+                      />
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
           </div>
 
-          {/* Details + description (right) */}
-          <div className="flex min-w-0 w-full flex-col lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
+          {/* Details — page scrolls through this first; gallery stays until this section ends */}
+          <div className="flex min-w-0 w-full flex-col">
             <div className="flex flex-wrap gap-1.5">
               {product.isBestSeller ? (
                 <span className="rounded-full bg-forest px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-white">
@@ -183,9 +192,9 @@ export function ProductDetail({
             <h1 className="mt-1.5 font-display text-[1.4rem] leading-[1.2] tracking-tight text-ink md:text-[1.65rem] xl:text-[1.8rem]">
               {product.title}
             </h1>
-            {product.sku ? (
+            {product.slug ? (
               <p className="mt-1 text-xs font-medium tracking-wide text-ink-soft">
-                SKU: <span className="font-mono text-ink">{product.sku}</span>
+                Slug: <span className="font-mono text-ink">{product.slug}</span>
               </p>
             ) : null}
 
@@ -203,10 +212,11 @@ export function ProductDetail({
               </p>
             ) : null}
 
-            {product.shortDescription ? (
-              <p className="mt-2 max-w-xl text-[13px] leading-snug text-ink-soft">
-                {product.shortDescription}
-              </p>
+            {product.shortDescription && stripHtml(product.shortDescription) ? (
+              <RichHtml
+                html={product.shortDescription}
+                className="mt-2 max-w-xl text-[13px] leading-snug text-ink-soft"
+              />
             ) : null}
 
             <div className="mt-2.5 border-y border-[var(--border)] py-2">
@@ -299,11 +309,11 @@ export function ProductDetail({
             </div>
             {msg ? <p className="mt-2 text-xs font-medium text-forest">{msg}</p> : null}
 
-            <div className="mt-3 grid grid-cols-3 gap-2">
+            <div className="mt-3 -mx-1 flex gap-2 overflow-x-auto overscroll-x-contain px-1 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {TRUST.map((t) => (
                 <div
                   key={t.label}
-                  className="rounded-xl border border-[var(--border)] bg-[#faf8f5] px-2.5 py-2"
+                  className="min-w-[9.5rem] flex-1 rounded-xl border border-[var(--border)] bg-[#faf8f5] px-2.5 py-2 sm:min-w-[10.5rem]"
                 >
                   <p className="text-[11px] font-semibold text-ink md:text-xs">{t.label}</p>
                   <p className="mt-0.5 text-[10px] text-ink-soft">{t.hint}</p>
@@ -320,7 +330,7 @@ export function ProductDetail({
                   {product.intentions.map((i) => (
                     <Link
                       key={i}
-                      href={`/intention/${i}`}
+                      href={`/intention/${encodeURIComponent(String(i).toLowerCase())}`}
                       className="rounded-full border border-[var(--border)] bg-white px-3 py-1 text-xs text-ink transition hover:border-forest/40 hover:text-forest"
                     >
                       {i}
@@ -330,15 +340,24 @@ export function ProductDetail({
               </div>
             ) : null}
 
-            {product.description ? (
+            {product.description && stripHtml(product.description) ? (
               <section className="mt-4 border-t border-[var(--border)] pt-3">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-forest">
                   The story
                 </p>
                 <h2 className="mt-0.5 font-display text-xl text-ink md:text-2xl">About this piece</h2>
-                <div className="mt-2 space-y-2 text-[13px] leading-relaxed text-ink-soft whitespace-pre-wrap md:text-[14px]">
-                  {product.description}
-                </div>
+                <RichHtml
+                  html={product.description}
+                  clampLines={storyOpen ? undefined : 3}
+                  className="mt-2 text-[13px] leading-relaxed text-ink-soft md:text-[14px]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setStoryOpen((open) => !open)}
+                  className="mt-1.5 text-[13px] font-semibold text-forest transition hover:underline"
+                >
+                  {storyOpen ? "Show less" : "More"}
+                </button>
               </section>
             ) : null}
           </div>

@@ -19,21 +19,12 @@ function slugifyPath(value: string | undefined | null): string {
 }
 
 /**
- * Public product URL segment.
- * Prefer SKU when present; otherwise slug; otherwise product name (title).
+ * Public product URL segment — slug only (never SKU or product name).
  */
 export function productUrlKey(
   product: { slug?: string; sku?: string; title?: string } | null | undefined,
 ): string {
-  const sku = slugifyPath(product?.sku);
-  if (sku) return sku;
-
-  const slug = String(product?.slug || "")
-    .trim()
-    .replace(/^\/+/, "");
-  if (slug) return slug;
-
-  return slugifyPath(product?.title);
+  return slugifyPath(String(product?.slug || "").replace(/^\/+/, ""));
 }
 
 export function productHref(

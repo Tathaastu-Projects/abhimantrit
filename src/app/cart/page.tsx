@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { trackBeginCheckout } from "@/lib/analytics";
 import { useCartStore } from "@/lib/cart-store";
 import { formatINR } from "@/lib/format";
 import { requireCheckoutLogin } from "@/lib/requireCheckoutLogin";
@@ -37,6 +38,19 @@ export default function CartPage() {
 
   function goCheckout() {
     if (!requireCheckoutLogin("/checkout")) return;
+    const value = subtotal();
+    trackBeginCheckout({
+      value,
+      currency: "INR",
+      content_ids: items.map((i) => i.productId),
+      items: items.map((i) => ({
+        item_id: i.productId,
+        item_name: i.title,
+        price: i.unitSalePrice,
+        quantity: i.qty,
+        item_variant: i.variantLabel || undefined,
+      })),
+    });
     window.location.href = "/checkout";
   }
 

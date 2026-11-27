@@ -4,6 +4,7 @@ import "./globals.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { CartSync } from "@/components/cart/CartSync";
+import { MiniCartDrawer } from "@/components/cart/MiniCartDrawer";
 import { ApplyVideoSpeed } from "@/components/layout/ApplyVideoSpeed";
 import { HomeKeepAlive } from "@/components/home/HomeKeepAlive";
 import { GoogleTags } from "@/components/analytics/GoogleTags";
@@ -65,6 +66,7 @@ export default async function RootLayout({
           headerBar={meta?.headerBar}
         />
         <CartSync />
+        <MiniCartDrawer />
         <ApplyVideoSpeed rate={Number(meta?.videoSpeed?.rate) || 1} />
         <main>
           <HomeKeepAlive />

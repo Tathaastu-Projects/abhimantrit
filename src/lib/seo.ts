@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getStoreMeta } from "@/lib/api";
+import { getSiteUrl } from "@/lib/site";
 import type { PageSeo } from "@/types/product";
 
 const FALLBACK: Record<string, PageSeo> = {
@@ -116,6 +117,7 @@ export async function buildPageMetadata(pageKey: string): Promise<Metadata> {
   const title = seo.metaTitle || FALLBACK.home.metaTitle!;
   const description = seo.metaDescription || FALLBACK.home.metaDescription!;
   return {
+    metadataBase: new URL(getSiteUrl()),
     title: {
       absolute: title,
     },
@@ -125,6 +127,7 @@ export async function buildPageMetadata(pageKey: string): Promise<Metadata> {
       description,
       siteName: "Abhimantrit by Tathasstu",
       type: "website",
+      url: getSiteUrl(),
     },
     twitter: {
       card: "summary_large_image",

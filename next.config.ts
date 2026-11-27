@@ -55,6 +55,27 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns,
   },
+  // Old capitalized intention URLs → lowercase canonical paths
+  async redirects() {
+    const intentions = [
+      "Peace",
+      "Wealth",
+      "Health",
+      "Protection",
+      "Relationship",
+      "Success",
+      "Spirituality",
+      "Love",
+    ];
+    return intentions.map((name) => ({
+      source: `/intention/${name}`,
+      destination:
+        name === "Love" || name === "Relationship"
+          ? "/intention/relationship"
+          : `/intention/${name.toLowerCase()}`,
+      permanent: true,
+    }));
+  },
   // Serve backend media from the storefront origin so logo/images work on
   // localhost and LAN IPs (avoids broken localhost:3024 img URLs in the browser).
   async rewrites() {

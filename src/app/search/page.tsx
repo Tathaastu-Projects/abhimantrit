@@ -14,7 +14,7 @@ export default async function SearchPage({ searchParams }: Props) {
   return (
     <CatalogView
       title={q ? `Results for “${q}”` : "Search"}
-      subtitle="Matching titles, SKUs, stones and descriptions from listed products."
+      subtitle="Matching titles, slugs, stones and descriptions from listed products."
       breadcrumbs={[{ label: "Home", href: "/" }, { label: "Search" }]}
       products={catalog.data}
       pagination={catalog.pagination}
