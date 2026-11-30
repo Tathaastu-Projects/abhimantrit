@@ -27,8 +27,7 @@ type Props = {
 };
 
 /**
- * Renders home from in-memory cache when returning from product/cart/etc.,
- * so we do not flash empty/skeleton or wait on a full reload.
+ * Renders home from SSR props / in-memory cache when returning from product/cart.
  */
 export function HomeScreen({ initialAbove, initialBelow, initialMeta }: Props) {
   const hydrate = useHomeStore((s) => s.hydrate);
@@ -36,13 +35,11 @@ export function HomeScreen({ initialAbove, initialBelow, initialMeta }: Props) {
   const cachedBelow = useHomeStore((s) => s.below);
   const cachedMeta = useHomeStore((s) => s.meta);
 
-  // Prefer session cache on remount (back / logo → home); SSR props for first visit
   const above = cachedAbove ?? initialAbove;
   const below = cachedBelow ?? initialBelow;
   const meta = cachedMeta ?? initialMeta;
 
   useEffect(() => {
-    // Keep memory cache aligned with latest server payload when Next sends one
     hydrate(initialAbove, initialBelow, initialMeta);
   }, [hydrate, initialAbove, initialBelow, initialMeta]);
 
@@ -61,7 +58,6 @@ export function HomeScreen({ initialAbove, initialBelow, initialMeta }: Props) {
       {heroPoster ? (
         <link rel="preload" as="image" href={heroPoster} fetchPriority="high" />
       ) : null}
-      {/* Warm the muted hero MP4 after poster preload is declared */}
       {heroVideo ? <link rel="preload" as="video" href={heroVideo} /> : null}
       <HomeVideoHero
         hero={above.homeHeroVideo}

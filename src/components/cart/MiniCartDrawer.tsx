@@ -6,6 +6,10 @@ import { useCartStore } from "@/lib/cart-store";
 import { formatINR, resolveImageUrl } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
+/**
+ * Side cart stays open while shopping — page behind remains clickable
+ * so users can keep adding products.
+ */
 export function MiniCartDrawer() {
   const items = useCartStore((s) => s.items);
   const drawerOpen = useCartStore((s) => s.drawerOpen);
@@ -16,15 +20,6 @@ export function MiniCartDrawer() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
-
-  useEffect(() => {
-    if (!drawerOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [drawerOpen]);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -43,27 +38,16 @@ export function MiniCartDrawer() {
   return (
     <div
       className={cn(
-        "fixed inset-0 z-[80] transition-[visibility] duration-300",
+        "pointer-events-none fixed inset-0 z-[80] transition-[visibility] duration-300",
         drawerOpen ? "visible" : "invisible delay-300",
       )}
       aria-hidden={!drawerOpen}
     >
-      <button
-        type="button"
-        className={cn(
-          "absolute inset-0 bg-black/40 transition-opacity duration-300",
-          drawerOpen ? "opacity-100" : "opacity-0",
-        )}
-        aria-label="Close cart"
-        onClick={closeDrawer}
-      />
-
       <aside
-        role="dialog"
-        aria-modal="true"
+        role="complementary"
         aria-label="Cart"
         className={cn(
-          "absolute right-0 top-0 flex h-full w-full max-w-[22rem] flex-col bg-white shadow-[-8px_0_32px_rgba(0,0,0,0.18)] transition-transform duration-300 ease-out sm:max-w-[24rem]",
+          "pointer-events-auto absolute right-0 top-0 flex h-full w-full max-w-[22rem] flex-col bg-white shadow-[-8px_0_32px_rgba(0,0,0,0.18)] transition-transform duration-300 ease-out sm:max-w-[24rem]",
           drawerOpen ? "translate-x-0" : "translate-x-full",
         )}
       >
@@ -133,7 +117,6 @@ export function MiniCartDrawer() {
               >
                 <Link
                   href={item.slug ? `/product/${item.slug}` : "/shop"}
-                  onClick={closeDrawer}
                   className="shrink-0"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -147,7 +130,6 @@ export function MiniCartDrawer() {
                   <p className="text-sm font-bold text-ink">{formatINR(item.unitSalePrice)}</p>
                   <Link
                     href={item.slug ? `/product/${item.slug}` : "/shop"}
-                    onClick={closeDrawer}
                     className="mt-0.5 line-clamp-2 text-[12px] leading-snug text-ink-soft hover:text-forest"
                   >
                     {item.title}

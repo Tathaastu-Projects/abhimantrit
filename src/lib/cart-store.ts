@@ -25,6 +25,8 @@ type CartState = {
   addItem: (item: Omit<CartItem, "qty"> & { qty?: number }) => void;
   removeItem: (productId: string, variantId?: string | null) => void;
   updateQty: (productId: string, variantId: string | null | undefined, qty: number) => void;
+  /** Replace whole cart (used when restoring from server after login). */
+  replaceItems: (items: CartItem[]) => void;
   clear: () => void;
   count: () => number;
   subtotal: () => number;
@@ -36,6 +38,42 @@ type CartState = {
 
 function sameLine(a: CartItem, productId: string, variantId?: string | null) {
   return a.productId === productId && (a.variantId || null) === (variantId || null);
+}
+
+function lineKey(item: { productId: string; variantId?: string | null }) {
+  return `${item.productId}::${item.variantId || ""}`;
+}
+
+/** Merge local + server cart lines (same product/variant → higher qty wins). */
+export function mergeCartItems(local: CartItem[], remote: CartItem[]): CartItem[] {
+  const map = new Map<string, CartItem>();
+  for (const item of remote) {
+    if (!item?.productId) continue;
+    map.set(lineKey(item), {
+      ...item,
+      variantId: item.variantId || null,
+      qty: Math.max(1, Math.min(99, Number(item.qty) || 1)),
+      maxQty: Number(item.maxQty) || 99,
+    });
+  }
+  for (const item of local) {
+    if (!item?.productId) continue;
+    const key = lineKey(item);
+    const existing = map.get(key);
+    if (!existing) {
+      map.set(key, { ...item, variantId: item.variantId || null });
+      continue;
+    }
+    const maxQty = item.maxQty ?? existing.maxQty ?? 99;
+    map.set(key, {
+      ...existing,
+      ...item,
+      variantId: item.variantId || existing.variantId || null,
+      qty: Math.min(Math.max(existing.qty, item.qty), maxQty),
+      maxQty,
+    });
+  }
+  return [...map.values()];
 }
 
 export const useCartStore = create<CartState>()(
@@ -106,6 +144,17 @@ export const useCartStore = create<CartState>()(
           ),
         }));
       },
+      replaceItems: (items) =>
+        set({
+          items: (items || [])
+            .filter((i) => i?.productId && i?.title)
+            .map((i) => ({
+              ...i,
+              variantId: i.variantId || null,
+              qty: Math.max(1, Math.min(99, Number(i.qty) || 1)),
+              maxQty: Number(i.maxQty) || 99,
+            })),
+        }),
       clear: () => set({ items: [] }),
       count: () => get().items.reduce((sum, i) => sum + i.qty, 0),
       subtotal: () =>

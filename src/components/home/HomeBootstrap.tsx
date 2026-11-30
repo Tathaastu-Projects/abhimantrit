@@ -24,7 +24,6 @@ export function HomeBootstrap({ initialAbove, initialBelow, initialMeta }: Props
     hydrate(initialAbove, initialBelow, initialMeta);
   }, [hydrate, initialAbove, initialBelow, initialMeta]);
 
-  // Keep-alive in layout already showing home — avoid duplicate DOM
   if (pinned) return null;
 
   return (

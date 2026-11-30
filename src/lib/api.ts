@@ -186,12 +186,12 @@ export async function getHomeContent(
   }
 }
 
-/** First-paint home slice: hero, banners, about, bestsellers, how-it-works */
+/** First-paint home slice: hero, banners, about, bestsellers. */
 export function getHomeAbove(opts?: { fresh?: boolean }) {
   return getHomeContent({ ...opts, scope: "above" });
 }
 
-/** Deferred home slice: intention, rashi, featured, blog, faq, etc. */
+/** Deferred home slice: intention, rashi, featured, blogs, faqs, screen-to-space. */
 export function getHomeBelow(opts?: { fresh?: boolean }) {
   return getHomeContent({ ...opts, scope: "below" });
 }
@@ -367,22 +367,29 @@ export async function removeFromWishlist(productId: string, auth: AuthOpts) {
   );
 }
 
-export async function syncCart(
-  items: {
-    productId: string;
-    slug: string;
-    title: string;
-    image: string;
-    variantId?: string | null;
-    variantLabel?: string;
-    unitSalePrice: number;
-    unitMrp: number;
-    qty: number;
-    maxQty?: number;
-  }[],
-  auth: AuthOpts,
-) {
-  return apiFetch<ApiResult<{ items: unknown[]; updatedAt?: string }>>(
+export type StoreCartItem = {
+  productId: string;
+  slug: string;
+  title: string;
+  image: string;
+  variantId?: string | null;
+  variantLabel?: string;
+  unitSalePrice: number;
+  unitMrp: number;
+  qty: number;
+  maxQty?: number;
+};
+
+export async function getCart(auth: AuthOpts) {
+  return apiFetch<ApiResult<{ items: StoreCartItem[]; updatedAt?: string | null }>>(
+    "/api/store/cart",
+    { method: "GET" },
+    auth,
+  );
+}
+
+export async function syncCart(items: StoreCartItem[], auth: AuthOpts) {
+  return apiFetch<ApiResult<{ items: StoreCartItem[]; updatedAt?: string | null }>>(
     "/api/store/cart",
     { method: "PUT", body: JSON.stringify({ items }) },
     auth,

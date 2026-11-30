@@ -3,14 +3,13 @@
 import { create } from "zustand";
 import type { HomeContent, StoreMeta } from "@/types/product";
 
-const HOME_TTL_MS = 5 * 60 * 1000; // reuse home payload for 5 minutes while browsing
+const HOME_TTL_MS = 5 * 60 * 1000;
 
 type HomeState = {
   above: HomeContent | null;
   below: HomeContent | null;
   meta: StoreMeta | null;
   loadedAt: number;
-  /** After first home visit, keep-alive holds the tree across navigations */
   pinned: boolean;
   hydrate: (above: HomeContent, below: HomeContent, meta: StoreMeta | null) => void;
   pin: () => void;

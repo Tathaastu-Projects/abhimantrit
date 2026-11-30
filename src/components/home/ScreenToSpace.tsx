@@ -240,17 +240,11 @@ export function ScreenToSpace({ section }: ScreenToSpaceProps) {
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
 
-  if (section && section.isActive === false) {
-    return null;
-  }
-
   const title = "Unlock Your Destiny With Abhimantrit Products";
   const subtitle = section?.subtitle || "";
   const items = (section?.items || []).filter((item) => item.isActive !== false);
-
-  if (!items.length) {
-    return null;
-  }
+  const isActive = !(section && section.isActive === false);
+  const itemCount = items.length;
 
   const checkScroll = () => {
     if (!scrollRef.current) return;
@@ -259,11 +253,17 @@ export function ScreenToSpace({ section }: ScreenToSpaceProps) {
     setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 10);
   };
 
+  // Hooks must run every render (section may load after first paint).
   useEffect(() => {
+    if (!isActive || !itemCount) return;
     checkScroll();
     window.addEventListener("resize", checkScroll);
     return () => window.removeEventListener("resize", checkScroll);
-  }, [items]);
+  }, [isActive, itemCount]);
+
+  if (!isActive || !itemCount) {
+    return null;
+  }
 
   const scroll = (direction: "left" | "right") => {
     if (!scrollRef.current) return;
