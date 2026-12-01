@@ -28,8 +28,13 @@ function AccountPageInner() {
     isFirebaseConfigured() ? "otp" : "login",
   );
   const [error, setError] = useState("");
+  const [phoneDigits, setPhoneDigits] = useState("");
   const [orders, setOrders] = useState<unknown[]>([]);
   const [mounted, setMounted] = useState(false);
+
+  function onlyPhoneDigits(value: string) {
+    return value.replace(/\D/g, "").slice(0, 10);
+  }
 
   useEffect(() => setMounted(true), []);
 
@@ -57,9 +62,21 @@ function AccountPageInner() {
     const fd = new FormData(e.currentTarget);
     try {
       if (mode === "login") {
+        const phone = onlyPhoneDigits(phoneDigits);
+        const email = String(fd.get("email") || "").trim();
+        const password = String(fd.get("password") || "");
+        if (!phone && !email) {
+          setError("Enter mobile number or email");
+          return;
+        }
+        if (phone && phone.length !== 10) {
+          setError("Enter a valid 10-digit mobile number");
+          return;
+        }
         const res = await loginCustomer({
-          email: String(fd.get("email") || ""),
-          password: String(fd.get("password") || ""),
+          phone: phone || undefined,
+          email: email || undefined,
+          password,
         });
         setSession(res.data.token, res.data.customer);
         if (nextPath) {
@@ -67,10 +84,15 @@ function AccountPageInner() {
           return;
         }
       } else if (mode === "register") {
+        const phone = onlyPhoneDigits(phoneDigits);
+        if (phone.length !== 10) {
+          setError("Enter a valid 10-digit mobile number");
+          return;
+        }
         const res = await registerCustomer({
           name: String(fd.get("name") || ""),
-          email: String(fd.get("email") || ""),
-          phone: String(fd.get("phone") || ""),
+          phone,
+          email: String(fd.get("email") || "").trim() || undefined,
           password: String(fd.get("password") || ""),
         });
         setSession(res.data.token, res.data.customer);
@@ -162,8 +184,8 @@ function AccountPageInner() {
   }
 
   const tabs: Array<{ id: "otp" | "login" | "register"; label: string; show?: boolean }> = [
-    { id: "otp", label: "Mobile", show: isFirebaseConfigured() },
-    { id: "login", label: "Email", show: true },
+    { id: "otp", label: "OTP", show: isFirebaseConfigured() },
+    { id: "login", label: "Password", show: true },
     { id: "register", label: "Register", show: true },
   ];
 
@@ -192,10 +214,10 @@ function AccountPageInner() {
             {nextPath === "/checkout"
               ? "Sign in to continue to checkout."
               : mode === "otp"
-                ? "Enter your mobile number — we’ll send a one-time code."
+                ? "Sign in with mobile OTP. Email is optional."
                 : mode === "login"
-                  ? "Use your email and password to continue."
-                  : "Create an account to track orders and wishlist."}
+                  ? "Sign in with mobile or email and your password."
+                  : "Create an account with mobile and password. Email is optional."}
           </p>
 
           <div
@@ -216,6 +238,7 @@ function AccountPageInner() {
                     onClick={() => {
                       setMode(tab.id);
                       setError("");
+                      setPhoneDigits("");
                     }}
                     className={[
                       "relative -mb-px pb-3 text-[13px] tracking-[0.08em] uppercase transition",
@@ -242,31 +265,58 @@ function AccountPageInner() {
             ) : (
               <form onSubmit={onSubmit} className="space-y-4">
                 {mode === "register" ? (
-                  <>
-                    <label className="block space-y-1.5">
-                      <span className="text-[12px] font-medium tracking-wide text-ink-soft">
-                        Full name
-                      </span>
-                      <input name="name" required placeholder="Your name" className={field} />
-                    </label>
-                    <label className="block space-y-1.5">
-                      <span className="text-[12px] font-medium tracking-wide text-ink-soft">
-                        Phone
-                      </span>
-                      <input name="phone" placeholder="10-digit mobile" className={field} />
-                    </label>
-                  </>
+                  <label className="block space-y-1.5">
+                    <span className="text-[12px] font-medium tracking-wide text-ink-soft">
+                      Full name
+                    </span>
+                    <input name="name" required placeholder="Your name" className={field} />
+                  </label>
                 ) : null}
+
                 <label className="block space-y-1.5">
-                  <span className="text-[12px] font-medium tracking-wide text-ink-soft">Email</span>
+                  <span className="text-[12px] font-medium tracking-wide text-ink-soft">
+                    Mobile number {mode === "login" ? "(or email below)" : ""}
+                  </span>
+                  <div className="flex overflow-hidden rounded-lg border border-forest/20 bg-[#fffdf8] transition focus-within:border-forest/45 focus-within:bg-white">
+                    <span className="inline-flex items-center border-r border-forest/15 bg-forest/[0.04] px-3.5 text-[15px] font-medium text-forest">
+                      +91
+                    </span>
+                    <input
+                      name="phone"
+                      value={phoneDigits}
+                      onChange={(e) => setPhoneDigits(onlyPhoneDigits(e.target.value))}
+                      onPaste={(e) => {
+                        e.preventDefault();
+                        setPhoneDigits(onlyPhoneDigits(e.clipboardData.getData("text")));
+                      }}
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      maxLength={10}
+                      required={mode === "register"}
+                      placeholder="10-digit number"
+                      className="w-full bg-transparent px-4 py-3.5 text-[15px] text-ink outline-none placeholder:text-ink-soft/70"
+                      autoComplete="tel-national"
+                    />
+                  </div>
+                </label>
+
+                <label className="block space-y-1.5">
+                  <span className="text-[12px] font-medium tracking-wide text-ink-soft">
+                    Email{" "}
+                    <span className="font-normal opacity-70">
+                      {mode === "login" ? "(optional if mobile entered)" : "(optional)"}
+                    </span>
+                  </span>
                   <input
                     name="email"
                     type="email"
-                    required
                     placeholder="you@example.com"
                     className={field}
+                    autoComplete="email"
                   />
                 </label>
+
                 <label className="block space-y-1.5">
                   <span className="text-[12px] font-medium tracking-wide text-ink-soft">Password</span>
                   <input
@@ -276,6 +326,7 @@ function AccountPageInner() {
                     minLength={6}
                     placeholder="Minimum 6 characters"
                     className={field}
+                    autoComplete={mode === "login" ? "current-password" : "new-password"}
                   />
                 </label>
                 <button

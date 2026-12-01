@@ -27,10 +27,7 @@ function friendlyFirebaseError(err: unknown) {
   if (code === "auth/invalid-app-credential" || /invalid-app-credential|INVALID_APP_CREDENTIAL/i.test(raw)) {
     return (
       "Web phone OTP fails on localhost (Firebase blocks real SMS from localhost). " +
-      "Mobile apps still work because they use a different verification path. " +
-      "For local web testing: Firebase Console → Authentication → Phone → add a test phone number + code, " +
-      "or open the site as http://127.0.0.1:3025 after adding 127.0.0.1 to Authorized domains. " +
-      "For real SMS, test on the live domain (already authorized)."
+      "For real SMS, use the live domain with abhimantritstore.com in Authorized domains."
     );
   }
   if (code === "auth/operation-not-allowed") {
@@ -47,9 +44,8 @@ function friendlyFirebaseError(err: unknown) {
   }
   if (code === "auth/captcha-check-failed") {
     return (
-      "reCAPTCHA failed for this domain. In Firebase Console → Authentication → Settings → Authorized domains, " +
-      "add abhimantritstore.com (and www.abhimantritstore.com if you use www). " +
-      "Also allow this domain on the Browser API key HTTP referrers, then refresh and try again."
+      "reCAPTCHA failed for this domain. Add abhimantritstore.com to Firebase Authorized domains " +
+      "and allow it on the Browser API key referrers."
     );
   }
   return raw.replace(/^Firebase:\s*/i, "");
@@ -60,6 +56,8 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
   const [step, setStep] = useState<"phone" | "otp">("phone");
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -110,7 +108,6 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
     }
 
     const verifier = new RecaptchaVerifier(auth, mount, {
-      // Visible widget is more reliable on production than invisible
       size: "normal",
       callback: () => {
         /* solved */
@@ -124,7 +121,6 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
     return verifier;
   }
 
-  // Prefetch visible captcha on phone step
   useEffect(() => {
     if (step !== "phone" || !isFirebaseConfigured()) return;
     let cancelled = false;
@@ -165,7 +161,7 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
       try {
         await createVerifier();
       } catch {
-        /* ignore second failure */
+        /* ignore */
       }
     } finally {
       setLoading(false);
@@ -192,6 +188,8 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
       const res = await loginWithFirebase({
         idToken,
         name: name.trim() || undefined,
+        email: email.trim() || undefined,
+        password: password || undefined,
       });
       clearVerifier();
       setSession(res.data.token, res.data.customer);
@@ -220,7 +218,7 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
         <form onSubmit={sendOtp} className="space-y-4">
           <label className="block space-y-1.5">
             <span className="text-[12px] font-medium tracking-wide text-ink-soft">
-              Full name <span className="font-normal opacity-70">(new accounts)</span>
+              Full name <span className="font-normal opacity-70">(required for new accounts)</span>
             </span>
             <input
               value={name}
@@ -242,13 +240,34 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
               <input
                 value={phone}
                 onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
-                placeholder="10-digit number"
+                onPaste={(e) => {
+                  e.preventDefault();
+                  setPhone(e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 10));
+                }}
+                type="text"
                 inputMode="numeric"
+                pattern="[0-9]*"
+                maxLength={10}
                 required
+                placeholder="10-digit number"
                 className="w-full bg-transparent px-4 py-3.5 text-[15px] text-ink outline-none placeholder:text-ink-soft/70"
                 autoComplete="tel-national"
               />
             </div>
+          </label>
+
+          <label className="block space-y-1.5">
+            <span className="text-[12px] font-medium tracking-wide text-ink-soft">
+              Email <span className="font-normal opacity-70">(optional)</span>
+            </span>
+            <input
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              type="email"
+              placeholder="you@example.com"
+              className={field}
+              autoComplete="email"
+            />
           </label>
 
           <div>
@@ -283,6 +302,23 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
               autoComplete="one-time-code"
             />
           </label>
+
+          <label className="block space-y-1.5">
+            <span className="text-[12px] font-medium tracking-wide text-ink-soft">
+              Password{" "}
+              <span className="font-normal opacity-70">(required for new accounts)</span>
+            </span>
+            <input
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              type="password"
+              minLength={6}
+              placeholder="Min 6 characters"
+              className={field}
+              autoComplete="new-password"
+            />
+          </label>
+
           <button
             type="submit"
             disabled={loading}
@@ -298,6 +334,7 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
               clearVerifier();
               setStep("phone");
               setOtp("");
+              setPassword("");
               setError("");
               confirmationRef.current = null;
             }}

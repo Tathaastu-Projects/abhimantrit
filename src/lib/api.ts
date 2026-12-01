@@ -356,9 +356,9 @@ export async function searchSuggest(q: string, limit = 8) {
 
 export async function registerCustomer(payload: {
   name: string;
-  email: string;
-  phone?: string;
+  phone: string;
   password: string;
+  email?: string;
 }) {
   return apiFetch<ApiResult<{ customer: StoreCustomer; token: string }>>(
     "/api/store/auth/register",
@@ -366,7 +366,11 @@ export async function registerCustomer(payload: {
   );
 }
 
-export async function loginCustomer(payload: { email: string; password: string }) {
+export async function loginCustomer(payload: {
+  password: string;
+  phone?: string;
+  email?: string;
+}) {
   return apiFetch<ApiResult<{ customer: StoreCustomer; token: string }>>(
     "/api/store/auth/login",
     { method: "POST", body: JSON.stringify(payload) },
@@ -374,7 +378,12 @@ export async function loginCustomer(payload: { email: string; password: string }
 }
 
 /** Exchange Firebase phone OTP idToken for a store session JWT. */
-export async function loginWithFirebase(payload: { idToken: string; name?: string }) {
+export async function loginWithFirebase(payload: {
+  idToken: string;
+  name?: string;
+  email?: string;
+  password?: string;
+}) {
   return apiFetch<ApiResult<{ customer: StoreCustomer; token: string; isNew?: boolean }>>(
     "/api/store/auth/firebase",
     { method: "POST", body: JSON.stringify(payload) },

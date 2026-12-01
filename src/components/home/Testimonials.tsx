@@ -169,7 +169,7 @@ function ReviewCard({ item }: { item: Testimonial }) {
     <article
       ref={ref}
       data-testimonials-slide
-      className="grid h-[300px] w-full min-w-full shrink-0 overflow-hidden rounded-2xl border border-black/[0.05] bg-[#f6f3ee] md:h-[320px] md:min-w-0 md:grid-cols-[0.95fr_1.05fr]"
+      className="grid h-auto w-full min-w-full shrink-0 overflow-hidden rounded-2xl border border-black/[0.05] bg-[#f6f3ee] md:h-[320px] md:min-w-0 md:grid-cols-[0.95fr_1.05fr]"
     >
       <div className="flex min-h-0 flex-col justify-center overflow-hidden px-5 py-5 md:px-6">
         <div className="flex gap-0.5 text-[#e0b100]" aria-label="5 stars">
@@ -182,7 +182,8 @@ function ReviewCard({ item }: { item: Testimonial }) {
         </p>
         <p className="mt-4 text-sm font-semibold text-[#1c1c1c]">{item.name}</p>
       </div>
-      <div className="relative min-h-[140px] overflow-hidden bg-[#ebe6df] md:min-h-0">
+      {/* Mobile: natural height + contain (no crop). Desktop: fill side panel with cover. */}
+      <div className="relative w-full overflow-hidden bg-[#ebe6df] md:min-h-0 md:h-full">
         {video && near ? (
           <video
             ref={videoRef}
@@ -193,7 +194,7 @@ function ReviewCard({ item }: { item: Testimonial }) {
             muted
             playsInline
             preload="metadata"
-            className="absolute inset-0 h-full w-full object-cover object-center"
+            className="mx-auto block h-auto max-h-[280px] w-full object-contain object-center md:absolute md:inset-0 md:h-full md:max-h-none md:object-cover"
           />
         ) : photo ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -202,10 +203,10 @@ function ReviewCard({ item }: { item: Testimonial }) {
             alt={item.name ? `${item.name} review` : "Customer review"}
             loading="eager"
             decoding="async"
-            className="absolute inset-0 h-full w-full object-cover object-center"
+            className="mx-auto block h-auto max-h-[280px] w-full object-contain object-center md:absolute md:inset-0 md:h-full md:max-h-none md:object-cover"
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center text-xs text-ink-soft">
+          <div className="flex min-h-[140px] items-center justify-center text-xs text-ink-soft md:absolute md:inset-0">
             Photo coming soon
           </div>
         )}
