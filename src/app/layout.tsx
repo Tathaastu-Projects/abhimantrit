@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { WhatsAppFab } from "@/components/layout/WhatsAppFab";
 import { CartSync } from "@/components/cart/CartSync";
 import { MiniCartDrawer } from "@/components/cart/MiniCartDrawer";
 import { ApplyVideoSpeed } from "@/components/layout/ApplyVideoSpeed";
@@ -73,6 +74,7 @@ export default async function RootLayout({
           {children}
         </main>
         <SiteFooter support={meta?.support} />
+        <WhatsAppFab />
       </body>
     </html>
   );

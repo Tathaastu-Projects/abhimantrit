@@ -1,0 +1,280 @@
+"use client";
+
+import { FormEvent, useEffect, useRef, useState } from "react";
+import {
+  RecaptchaVerifier,
+  signInWithPhoneNumber,
+  type ConfirmationResult,
+} from "firebase/auth";
+import { getFirebaseAuth, isFirebaseConfigured, toE164Phone } from "@/lib/firebase";
+import { loginWithFirebase } from "@/lib/api";
+import { useAuthStore } from "@/lib/auth-store";
+import type { StoreCustomer } from "@/types/product";
+
+const field =
+  "w-full rounded-lg border border-forest/20 bg-[#fffdf8] px-4 py-3.5 text-[15px] text-ink outline-none transition placeholder:text-ink-soft/70 focus:border-forest/45 focus:bg-white";
+
+type Props = {
+  nextPath?: string;
+  onSuccess?: (customer: StoreCustomer) => void;
+};
+
+function friendlyFirebaseError(err: unknown) {
+  const raw = err instanceof Error ? err.message : String(err || "Could not send OTP");
+  const codeMatch = raw.match(/\((auth\/[a-z0-9-]+)\)/i);
+  const code = codeMatch?.[1]?.toLowerCase() || "";
+
+  if (code === "auth/invalid-app-credential" || /invalid-app-credential|INVALID_APP_CREDENTIAL/i.test(raw)) {
+    return (
+      "Web phone OTP fails on localhost (Firebase blocks real SMS from localhost). " +
+      "Mobile apps still work because they use a different verification path. " +
+      "For local web testing: Firebase Console → Authentication → Phone → add a test phone number + code, " +
+      "or open the site as http://127.0.0.1:3025 after adding 127.0.0.1 to Authorized domains. " +
+      "For real SMS, test on the live domain (already authorized)."
+    );
+  }
+  if (code === "auth/operation-not-allowed") {
+    return "Phone sign-in is disabled or SMS region is blocked. Enable Phone auth and allow region IN (India).";
+  }
+  if (code === "auth/billing-not-enabled") {
+    return "Firebase project must be on the Blaze (pay-as-you-go) plan to send SMS OTPs.";
+  }
+  if (code === "auth/too-many-requests") {
+    return "Too many OTP attempts. Please wait a few minutes and try again.";
+  }
+  if (code === "auth/invalid-phone-number") {
+    return "Invalid phone number. Use a valid 10-digit Indian mobile number.";
+  }
+  if (code === "auth/captcha-check-failed") {
+    return "reCAPTCHA check failed. Refresh the page and try again.";
+  }
+  return raw.replace(/^Firebase:\s*/i, "");
+}
+
+export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
+  const setSession = useAuthStore((s) => s.setSession);
+  const [step, setStep] = useState<"phone" | "otp">("phone");
+  const [phone, setPhone] = useState("");
+  const [name, setName] = useState("");
+  const [otp, setOtp] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [info, setInfo] = useState("");
+  const confirmationRef = useRef<ConfirmationResult | null>(null);
+  const verifierRef = useRef<RecaptchaVerifier | null>(null);
+  const captchaHostRef = useRef<HTMLDivElement | null>(null);
+  const widgetIdRef = useRef<number | null>(null);
+
+  function clearVerifier() {
+    try {
+      if (verifierRef.current && widgetIdRef.current != null) {
+        verifierRef.current.clear();
+      }
+    } catch {
+      /* ignore */
+    }
+    verifierRef.current = null;
+    widgetIdRef.current = null;
+    if (captchaHostRef.current) {
+      captchaHostRef.current.innerHTML = "";
+    }
+  }
+
+  useEffect(() => {
+    return () => clearVerifier();
+  }, []);
+
+  async function createVerifier() {
+    if (!isFirebaseConfigured()) {
+      throw new Error("Firebase OTP is not configured");
+    }
+    clearVerifier();
+    const host = captchaHostRef.current;
+    if (!host) {
+      throw new Error("reCAPTCHA container missing");
+    }
+
+    const mount = document.createElement("div");
+    mount.id = `recaptcha-${Date.now()}`;
+    host.appendChild(mount);
+
+    const auth = getFirebaseAuth();
+
+    if (process.env.NEXT_PUBLIC_FIREBASE_PHONE_TEST_MODE === "true") {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (auth.settings as any).appVerificationDisabledForTesting = true;
+    }
+
+    const verifier = new RecaptchaVerifier(auth, mount, {
+      size: "invisible",
+      callback: () => {
+        /* solved */
+      },
+      "expired-callback": () => {
+        setError("reCAPTCHA expired. Tap Send OTP again.");
+      },
+    });
+    widgetIdRef.current = await verifier.render();
+    verifierRef.current = verifier;
+    return verifier;
+  }
+
+  async function sendOtp(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    setInfo("");
+    const e164 = toE164Phone(phone);
+    if (!e164) {
+      setError("Enter a valid 10-digit Indian mobile number");
+      return;
+    }
+    setLoading(true);
+    try {
+      const auth = getFirebaseAuth();
+      const verifier = await createVerifier();
+      const confirmation = await signInWithPhoneNumber(auth, e164, verifier);
+      confirmationRef.current = confirmation;
+      setStep("otp");
+      setInfo(`OTP sent to ${e164}`);
+      clearVerifier();
+    } catch (err) {
+      clearVerifier();
+      setError(friendlyFirebaseError(err));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function verifyOtp(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    if (!confirmationRef.current) {
+      setError("Please request OTP again");
+      setStep("phone");
+      return;
+    }
+    const code = otp.replace(/\D/g, "");
+    if (code.length < 6) {
+      setError("Enter the 6-digit OTP");
+      return;
+    }
+    setLoading(true);
+    try {
+      const cred = await confirmationRef.current.confirm(code);
+      const idToken = await cred.user.getIdToken();
+      const res = await loginWithFirebase({
+        idToken,
+        name: name.trim() || undefined,
+      });
+      clearVerifier();
+      setSession(res.data.token, res.data.customer);
+      onSuccess?.(res.data.customer);
+      if (nextPath) {
+        window.location.replace(nextPath);
+      }
+    } catch (err) {
+      setError(friendlyFirebaseError(err));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (!isFirebaseConfigured()) {
+    return (
+      <p className="rounded-lg border border-sale/30 bg-sale/5 px-4 py-3 text-sm text-sale">
+        Mobile OTP is not configured. Add Firebase keys to the storefront env.
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {step === "phone" ? (
+        <form onSubmit={sendOtp} className="space-y-4">
+          <label className="block space-y-1.5">
+            <span className="text-[12px] font-medium tracking-wide text-ink-soft">
+              Full name <span className="font-normal opacity-70">(new accounts)</span>
+            </span>
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Your name"
+              className={field}
+              autoComplete="name"
+            />
+          </label>
+
+          <label className="block space-y-1.5">
+            <span className="text-[12px] font-medium tracking-wide text-ink-soft">
+              Mobile number
+            </span>
+            <div className="flex overflow-hidden rounded-lg border border-forest/20 bg-[#fffdf8] transition focus-within:border-forest/45 focus-within:bg-white">
+              <span className="inline-flex items-center border-r border-forest/15 bg-forest/[0.04] px-3.5 text-[15px] font-medium text-forest">
+                +91
+              </span>
+              <input
+                value={phone}
+                onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                placeholder="10-digit number"
+                inputMode="numeric"
+                required
+                className="w-full bg-transparent px-4 py-3.5 text-[15px] text-ink outline-none placeholder:text-ink-soft/70"
+                autoComplete="tel-national"
+              />
+            </div>
+          </label>
+
+          <div ref={captchaHostRef} className="min-h-0" />
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="flex w-full items-center justify-center rounded-lg bg-forest px-4 py-3.5 text-[13px] font-semibold tracking-[0.14em] text-white uppercase transition hover:bg-forest-deep disabled:opacity-60"
+          >
+            {loading ? "Sending…" : "Send OTP"}
+          </button>
+        </form>
+      ) : (
+        <form onSubmit={verifyOtp} className="space-y-4">
+          <p className="text-center text-[14px] leading-relaxed text-ink-soft">
+            {info || "Enter the 6-digit code sent to your phone"}
+          </p>
+          <label className="block space-y-1.5">
+            <span className="text-[12px] font-medium tracking-wide text-ink-soft">OTP</span>
+            <input
+              value={otp}
+              onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              placeholder="••••••"
+              inputMode="numeric"
+              required
+              className={`${field} text-center text-xl tracking-[0.35em]`}
+              autoComplete="one-time-code"
+            />
+          </label>
+          <button
+            type="submit"
+            disabled={loading}
+            className="flex w-full items-center justify-center rounded-lg bg-forest px-4 py-3.5 text-[13px] font-semibold tracking-[0.14em] text-white uppercase transition hover:bg-forest-deep disabled:opacity-60"
+          >
+            {loading ? "Verifying…" : "Verify & continue"}
+          </button>
+          <button
+            type="button"
+            className="w-full py-2 text-center text-[13px] font-medium tracking-wide text-ink-soft underline-offset-4 transition hover:text-forest hover:underline"
+            disabled={loading}
+            onClick={() => {
+              clearVerifier();
+              setStep("phone");
+              setOtp("");
+              setError("");
+              confirmationRef.current = null;
+            }}
+          >
+            Change number
+          </button>
+        </form>
+      )}
+      {error ? <p className="text-sm leading-relaxed text-sale">{error}</p> : null}
+    </div>
+  );
+}

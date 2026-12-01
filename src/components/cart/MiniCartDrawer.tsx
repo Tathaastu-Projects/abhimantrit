@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCartStore } from "@/lib/cart-store";
 import { formatINR, resolveImageUrl } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { CartUpsell } from "@/components/cart/CartUpsell";
 
 /**
  * Side cart stays open while shopping — page behind remains clickable
@@ -127,7 +128,18 @@ export function MiniCartDrawer() {
                   />
                 </Link>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-bold text-ink">{formatINR(item.unitSalePrice)}</p>
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-sm font-bold text-ink">{formatINR(item.unitSalePrice)}</p>
+                    <button
+                      type="button"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-semibold text-sale transition hover:bg-sale/10"
+                      aria-label={`Remove ${item.title}`}
+                      onClick={() => removeItem(item.productId, item.variantId)}
+                    >
+                      <TrashIcon />
+                      Remove
+                    </button>
+                  </div>
                   <Link
                     href={item.slug ? `/product/${item.slug}` : "/shop"}
                     className="mt-0.5 line-clamp-2 text-[12px] leading-snug text-ink-soft hover:text-forest"
@@ -141,15 +153,12 @@ export function MiniCartDrawer() {
                   <div className="mt-2 inline-flex items-center overflow-hidden rounded-full border border-[#d4a017] bg-white shadow-sm">
                     <button
                       type="button"
-                      className="flex h-8 w-8 items-center justify-center text-ink transition hover:bg-[#fff8e8]"
-                      aria-label={item.qty <= 1 ? "Remove item" : "Decrease quantity"}
-                      onClick={() =>
-                        item.qty <= 1
-                          ? removeItem(item.productId, item.variantId)
-                          : updateQty(item.productId, item.variantId, item.qty - 1)
-                      }
+                      className="flex h-8 w-8 items-center justify-center text-ink transition hover:bg-[#fff8e8] disabled:cursor-not-allowed disabled:opacity-40"
+                      aria-label="Decrease quantity"
+                      disabled={item.qty <= 1}
+                      onClick={() => updateQty(item.productId, item.variantId, item.qty - 1)}
                     >
-                      {item.qty <= 1 ? <TrashIcon /> : <span className="text-base leading-none">−</span>}
+                      <span className="text-base leading-none">−</span>
                     </button>
                     <span className="min-w-[1.75rem] text-center text-sm font-semibold tabular-nums text-ink">
                       {item.qty}
@@ -169,6 +178,8 @@ export function MiniCartDrawer() {
             ))
           )}
         </ul>
+
+        {items.length ? <CartUpsell currentSlug={items[0]?.slug} /> : null}
       </aside>
     </div>
   );

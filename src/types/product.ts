@@ -56,6 +56,17 @@ export type ProductAttributes = {
   origin?: string;
 };
 
+export type ProductContentSections = {
+  shopByRashi?: string;
+  keyBenefits?: string;
+  howToWear?: string;
+  bestDayToWear?: string;
+  productSpecification?: string;
+  careInstructions?: string;
+  packaging?: string;
+  returnExchange?: string;
+};
+
 export type StoreProduct = {
   _id: string;
   title: string;
@@ -81,6 +92,12 @@ export type StoreProduct = {
   tags?: string[];
   /** Product-detail FAQs (admin). Empty / missing → hide FAQ section. */
   faqs?: { question: string; answer: string }[];
+  /** Accordion content blocks on the product page (admin). */
+  contentSections?: ProductContentSections;
+  /** Curated cross-sell product ids (admin). */
+  boughtTogetherProductIds?: string[];
+  /** Populated by store API when available. */
+  boughtTogether?: StoreProduct[];
   weightCarat?: number;
   weightRatti?: number;
   ratingAvg?: number;

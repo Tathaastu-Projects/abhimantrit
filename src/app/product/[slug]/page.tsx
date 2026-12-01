@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { getProductBySlug, getRelatedProducts } from "@/lib/api";
+import { getBoughtTogetherProducts, getProductBySlug, getRelatedProducts } from "@/lib/api";
 import { ProductDetail } from "@/components/product/ProductDetail";
 import { productUrlKey } from "@/lib/format";
 import { stripHtml } from "@/lib/richText";
@@ -43,6 +43,11 @@ export default async function ProductPage({ params }: Props) {
     permanentRedirect(`/product/${canonical}`);
   }
 
-  const related = await getRelatedProducts(canonical, 8);
-  return <ProductDetail product={product} related={related} />;
+  const [related, boughtTogether] = await Promise.all([
+    getRelatedProducts(canonical, 8),
+    getBoughtTogetherProducts(canonical, 4),
+  ]);
+  return (
+    <ProductDetail product={product} related={related} boughtTogether={boughtTogether} />
+  );
 }

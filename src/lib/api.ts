@@ -307,6 +307,41 @@ export async function getRelatedProducts(slug: string, limit = 8): Promise<Store
   }
 }
 
+export async function getBoughtTogetherProducts(slug: string, limit = 4): Promise<StoreProduct[]> {
+  try {
+    const res = await apiFetch<ApiResult<StoreProduct[]>>(
+      `/api/store/products/${encodeURIComponent(slug)}/bought-together?limit=${limit}`,
+    );
+    return res.data || [];
+  } catch {
+    return [];
+  }
+}
+
+export async function estimateDelivery(pincode: string): Promise<{
+  pincode: string;
+  serviceable: boolean;
+  daysMin: number;
+  daysMax: number;
+  estimatedDate?: string;
+  message: string;
+}> {
+  const res = await apiFetch<
+    ApiResult<{
+      pincode: string;
+      serviceable: boolean;
+      daysMin: number;
+      daysMax: number;
+      estimatedDate?: string;
+      message: string;
+    }>
+  >(`/api/store/shipping/estimate`, {
+    method: "POST",
+    body: JSON.stringify({ pincode }),
+  });
+  return res.data;
+}
+
 export async function searchSuggest(q: string, limit = 8) {
   if (!q.trim()) return [];
   try {
@@ -334,6 +369,14 @@ export async function registerCustomer(payload: {
 export async function loginCustomer(payload: { email: string; password: string }) {
   return apiFetch<ApiResult<{ customer: StoreCustomer; token: string }>>(
     "/api/store/auth/login",
+    { method: "POST", body: JSON.stringify(payload) },
+  );
+}
+
+/** Exchange Firebase phone OTP idToken for a store session JWT. */
+export async function loginWithFirebase(payload: { idToken: string; name?: string }) {
+  return apiFetch<ApiResult<{ customer: StoreCustomer; token: string; isNew?: boolean }>>(
+    "/api/store/auth/firebase",
     { method: "POST", body: JSON.stringify(payload) },
   );
 }

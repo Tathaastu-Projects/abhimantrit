@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import type { CatalogFacets, CatalogResponse, StoreProduct } from "@/types/product";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { FilterSidebar } from "@/components/filters/FilterSidebar";
+import { ActiveFilterTags } from "@/components/filters/ActiveFilterTags";
 import { SortSelect } from "@/components/filters/SortSelect";
 import { Pagination } from "@/components/filters/Pagination";
 import { FaqAccordion } from "@/components/home/FaqAccordion";
@@ -82,6 +83,10 @@ export function CatalogView({
                 <SortSelect options={sortOptions} />
               </Suspense>
             </div>
+
+            <Suspense fallback={null}>
+              <ActiveFilterTags />
+            </Suspense>
 
             {error ? (
               <div className="rounded-2xl border border-sale/30 bg-[rgba(138,59,44,0.06)] p-6 text-sm text-sale">

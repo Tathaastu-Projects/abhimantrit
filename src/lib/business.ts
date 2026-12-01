@@ -17,6 +17,8 @@ export const BUSINESS = {
     "Abhimantrit is a subsidiary of THRIVELABS TECH PRIVATE LIMITED and operates within its group of companies, offering astrology, spiritual guidance, and holistic healing services through its platform.",
   email: "care@tathasstu.com",
   phone: "+91-9756303737",
+  /** Digits with country code for wa.me (no + or spaces). */
+  whatsapp: "919756303737",
   addressLines: [
     "Office no -201, Plot no 3, Stellar 1423",
     "Sector 142, Noida, Gautambuddha Nagar",
@@ -24,6 +26,13 @@ export const BUSINESS = {
   ],
   hours: "Mon–Sat, 10:00 AM – 6:00 PM IST",
   certifications: ["✅ X-Ray & Lab-Certified", "📦 Free-Insured Worldwide Shipping"],
+  /** Cash on Delivery allowed only when payable total is at or below this amount (INR). */
+  codMaxAmount: 1500,
+  social: {
+    instagram: "https://www.instagram.com/abhimantrit/",
+    facebook: "https://www.facebook.com/abhimantrit/",
+    youtube: "https://www.youtube.com/@abhimantrit",
+  },
 } as const;
 
 /** Footer / legal copyright line */

@@ -6,9 +6,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { getMe, getMyOrders, loginCustomer, registerCustomer } from "@/lib/api";
 import { useAuthStore } from "@/lib/auth-store";
 import { formatINR } from "@/lib/format";
+import { PhoneOtpAuth } from "@/components/auth/PhoneOtpAuth";
+import { isFirebaseConfigured } from "@/lib/firebase";
 
 const field =
-  "w-full rounded-xl border border-[var(--border)] bg-white/70 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-temple/30";
+  "w-full rounded-lg border border-forest/20 bg-[#fffdf8] px-4 py-3.5 text-[15px] text-ink outline-none transition placeholder:text-ink-soft/70 focus:border-forest/45 focus:bg-white";
 
 function safeNextPath(raw: string | null) {
   if (!raw) return "";
@@ -22,7 +24,9 @@ function AccountPageInner() {
   const searchParams = useSearchParams();
   const nextPath = safeNextPath(searchParams.get("next"));
   const { token, customer, setSession, clearSession } = useAuthStore();
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const [mode, setMode] = useState<"otp" | "login" | "register">(
+    isFirebaseConfigured() ? "otp" : "login",
+  );
   const [error, setError] = useState("");
   const [orders, setOrders] = useState<unknown[]>([]);
   const [mounted, setMounted] = useState(false);
@@ -62,7 +66,7 @@ function AccountPageInner() {
           router.replace(nextPath);
           return;
         }
-      } else {
+      } else if (mode === "register") {
         const res = await registerCustomer({
           name: String(fd.get("name") || ""),
           email: String(fd.get("email") || ""),
@@ -83,7 +87,7 @@ function AccountPageInner() {
   if (!mounted) {
     return (
       <div className="container-pad py-16">
-        <div className="skeleton h-40" />
+        <div className="skeleton mx-auto h-48 max-w-md" />
       </div>
     );
   }
@@ -95,6 +99,7 @@ function AccountPageInner() {
           <div>
             <h1 className="font-display text-4xl">Hello, {customer.name}</h1>
             <p className="mt-2 text-ink-soft">{customer.email}</p>
+            {customer.phone ? <p className="mt-1 text-sm text-ink-soft">{customer.phone}</p> : null}
           </div>
           <button type="button" className="btn btn-ghost" onClick={() => clearSession()}>
             Log out
@@ -105,7 +110,10 @@ function AccountPageInner() {
           <h2 className="font-display text-2xl">Your orders</h2>
           {!orders.length ? (
             <p className="mt-3 text-sm text-ink-soft">
-              No orders yet. <Link href="/shop" className="text-temple">Browse the shop</Link>
+              No orders yet.{" "}
+              <Link href="/shop" className="text-temple">
+                Browse the shop
+              </Link>
             </p>
           ) : (
             <ul className="mt-4 space-y-3">
@@ -153,54 +161,136 @@ function AccountPageInner() {
     );
   }
 
+  const tabs: Array<{ id: "otp" | "login" | "register"; label: string; show?: boolean }> = [
+    { id: "otp", label: "Mobile", show: isFirebaseConfigured() },
+    { id: "login", label: "Email", show: true },
+    { id: "register", label: "Register", show: true },
+  ];
+
   return (
-    <div className="container-pad max-w-md py-12">
-      <h1 className="font-display text-4xl">{mode === "login" ? "Sign in" : "Create account"}</h1>
-      <p className="mt-2 text-ink-soft">
-        {nextPath === "/checkout"
-          ? "Sign in to continue to checkout."
-          : "Save wishlist and view order history."}
-      </p>
+    <section className="relative overflow-hidden">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 70% 55% at 50% 0%, rgba(201,162,39,0.14), transparent 55%), radial-gradient(ellipse 50% 40% at 85% 30%, rgba(15,61,46,0.08), transparent 50%), linear-gradient(180deg, #f7f2e8 0%, #efe8da 100%)",
+        }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brass/50 to-transparent"
+      />
 
-      <div className="mt-6 flex gap-2">
-        <button
-          type="button"
-          className={`btn ${mode === "login" ? "btn-primary" : "btn-ghost"}`}
-          onClick={() => setMode("login")}
-        >
-          Login
-        </button>
-        <button
-          type="button"
-          className={`btn ${mode === "register" ? "btn-primary" : "btn-ghost"}`}
-          onClick={() => setMode("register")}
-        >
-          Register
-        </button>
+      <div className="container-pad relative py-8 sm:py-10">
+        {/* container-pad forces max-width:none — keep auth column narrow via inner wrap */}
+        <div className="mx-auto flex w-full max-w-[24rem] flex-col">
+          <h1 className="font-display text-center text-[2.35rem] leading-[1.1] text-forest sm:text-[2.75rem]">
+            {mode === "otp" ? "Welcome back" : mode === "login" ? "Sign in" : "Join us"}
+          </h1>
+          <p className="mt-3 text-center text-[15px] leading-relaxed text-ink-soft">
+            {nextPath === "/checkout"
+              ? "Sign in to continue to checkout."
+              : mode === "otp"
+                ? "Enter your mobile number — we’ll send a one-time code."
+                : mode === "login"
+                  ? "Use your email and password to continue."
+                  : "Create an account to track orders and wishlist."}
+          </p>
+
+          <div
+            role="tablist"
+            aria-label="Sign in method"
+            className="mt-8 flex w-full items-end justify-center gap-6 border-b border-forest/15"
+          >
+            {tabs
+              .filter((t) => t.show)
+              .map((tab) => {
+                const active = mode === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => {
+                      setMode(tab.id);
+                      setError("");
+                    }}
+                    className={[
+                      "relative -mb-px pb-3 text-[13px] tracking-[0.08em] uppercase transition",
+                      active
+                        ? "font-semibold text-forest"
+                        : "font-medium text-ink-soft hover:text-forest",
+                    ].join(" ")}
+                  >
+                    {tab.label}
+                    <span
+                      className={[
+                        "absolute inset-x-0 bottom-0 h-[2px] origin-center transition",
+                        active ? "scale-x-100 bg-brass" : "scale-x-0 bg-transparent",
+                      ].join(" ")}
+                    />
+                  </button>
+                );
+              })}
+          </div>
+
+          <div className="mt-8 w-full">
+            {mode === "otp" ? (
+              <PhoneOtpAuth nextPath={nextPath || undefined} />
+            ) : (
+              <form onSubmit={onSubmit} className="space-y-4">
+                {mode === "register" ? (
+                  <>
+                    <label className="block space-y-1.5">
+                      <span className="text-[12px] font-medium tracking-wide text-ink-soft">
+                        Full name
+                      </span>
+                      <input name="name" required placeholder="Your name" className={field} />
+                    </label>
+                    <label className="block space-y-1.5">
+                      <span className="text-[12px] font-medium tracking-wide text-ink-soft">
+                        Phone
+                      </span>
+                      <input name="phone" placeholder="10-digit mobile" className={field} />
+                    </label>
+                  </>
+                ) : null}
+                <label className="block space-y-1.5">
+                  <span className="text-[12px] font-medium tracking-wide text-ink-soft">Email</span>
+                  <input
+                    name="email"
+                    type="email"
+                    required
+                    placeholder="you@example.com"
+                    className={field}
+                  />
+                </label>
+                <label className="block space-y-1.5">
+                  <span className="text-[12px] font-medium tracking-wide text-ink-soft">Password</span>
+                  <input
+                    name="password"
+                    type="password"
+                    required
+                    minLength={6}
+                    placeholder="Minimum 6 characters"
+                    className={field}
+                  />
+                </label>
+                <button
+                  type="submit"
+                  className="mt-2 flex w-full items-center justify-center rounded-lg bg-forest px-4 py-3.5 text-[13px] font-semibold tracking-[0.14em] text-white uppercase transition hover:bg-forest-deep"
+                >
+                  {mode === "login" ? "Sign in" : "Create account"}
+                </button>
+                {error ? <p className="text-sm leading-relaxed text-sale">{error}</p> : null}
+              </form>
+            )}
+          </div>
+        </div>
       </div>
-
-      <form onSubmit={onSubmit} className="mt-6 space-y-3">
-        {mode === "register" ? (
-          <>
-            <input name="name" required placeholder="Full name" className={field} />
-            <input name="phone" placeholder="Phone" className={field} />
-          </>
-        ) : null}
-        <input name="email" type="email" required placeholder="Email" className={field} />
-        <input
-          name="password"
-          type="password"
-          required
-          minLength={6}
-          placeholder="Password (min 6)"
-          className={field}
-        />
-        <button type="submit" className="btn btn-primary w-full">
-          {mode === "login" ? "Sign in" : "Create account"}
-        </button>
-        {error ? <p className="text-sm text-sale">{error}</p> : null}
-      </form>
-    </div>
+    </section>
   );
 }
 
@@ -209,7 +299,7 @@ export default function AccountPage() {
     <Suspense
       fallback={
         <div className="container-pad py-16">
-          <div className="skeleton h-40" />
+          <div className="skeleton mx-auto h-48 max-w-md" />
         </div>
       }
     >

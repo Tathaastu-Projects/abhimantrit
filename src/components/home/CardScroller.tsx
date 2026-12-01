@@ -74,17 +74,18 @@ export function CardScroller({ children, className }: { children: ReactNode; cla
   }
 
   return (
-    <div className="relative mt-4">
-      <div ref={scroller} className={className}>
+    <div className="relative mt-4 px-0 sm:px-1">
+      {/* Extra side padding keeps titles clear of nav arrows on mobile */}
+      <div ref={scroller} className={`${className} scroll-px-2`}>
         {children}
       </div>
       {edges.left ? (
-        <Arrow label="Scroll left" className="left-3 md:left-5" onClick={() => move(-1)}>
+        <Arrow label="Scroll left" className="left-1 sm:left-3 md:left-5" onClick={() => move(-1)}>
           <path d="M14 6l-6 6 6 6" />
         </Arrow>
       ) : null}
       {edges.right ? (
-        <Arrow label="Scroll right" className="right-3 md:right-5" onClick={() => move(1)}>
+        <Arrow label="Scroll right" className="right-1 sm:right-3 md:right-5" onClick={() => move(1)}>
           <path d="M10 6l6 6-6 6" />
         </Arrow>
       ) : null}
@@ -108,17 +109,18 @@ function Arrow({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className={`absolute top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-forest bg-forest text-white shadow-[0_8px_20px_rgba(15,61,46,0.28)] transition hover:bg-forest-deep ${className}`}
+      className={`absolute top-[28%] z-20 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-forest bg-forest text-white shadow-[0_6px_16px_rgba(15,61,46,0.28)] transition hover:bg-forest-deep sm:top-1/2 sm:h-9 sm:w-9 md:h-10 md:w-10 ${className}`}
     >
       <svg
-        width="22"
-        height="22"
+        width="16"
+        height="16"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
         strokeWidth="2.2"
         strokeLinecap="round"
         strokeLinejoin="round"
+        className="sm:h-[18px] sm:w-[18px]"
         aria-hidden
       >
         {children}

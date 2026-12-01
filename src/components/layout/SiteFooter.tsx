@@ -84,6 +84,41 @@ export function SiteFooter({ support }: Props) {
               {message}
             </p>
           ) : null}
+          <div className="mt-3 flex flex-wrap items-center gap-2.5" aria-label="Social media">
+            {BUSINESS.social.instagram ? (
+              <a
+                href={BUSINESS.social.instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/5 text-white transition hover:bg-white/15"
+              >
+                <InstagramIcon />
+              </a>
+            ) : null}
+            {BUSINESS.social.facebook ? (
+              <a
+                href={BUSINESS.social.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/5 text-white transition hover:bg-white/15"
+              >
+                <FacebookIcon />
+              </a>
+            ) : null}
+            {BUSINESS.social.youtube ? (
+              <a
+                href={BUSINESS.social.youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="YouTube"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/5 text-white transition hover:bg-white/15"
+              >
+                <YouTubeIcon />
+              </a>
+            ) : null}
+          </div>
         </div>
 
         <div>
@@ -159,7 +194,7 @@ export function SiteFooter({ support }: Props) {
                 {line}
               </li>
             ))}
-            <li className="text-white/55">COD available · Lab certified</li>
+            <li className="text-white/55">COD up to ₹1,500 · Lab certified</li>
           </ul>
         </div>
       </div>
@@ -167,5 +202,31 @@ export function SiteFooter({ support }: Props) {
         {copyrightLine()}
       </div>
     </footer>
+  );
+}
+
+function InstagramIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function FacebookIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v7h3v-7h3l1-3h-4v-2c0-.6.4-1 1-1z" />
+    </svg>
+  );
+}
+
+function YouTubeIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M23 12.2s0-3.1-.4-4.5c-.2-.8-.9-1.5-1.7-1.7C19.5 5.6 12 5.6 12 5.6s-7.5 0-8.9.4c-.8.2-1.5.9-1.7 1.7C1 9.1 1 12.2 1 12.2s0 3.1.4 4.5c.2.8.9 1.5 1.7 1.7 1.4.4 8.9.4 8.9.4s7.5 0 8.9-.4c.8-.2 1.5-.9 1.7-1.7.4-1.4.4-4.5.4-4.5zM9.8 15.5v-6.6l6.3 3.3-6.3 3.3z" />
+    </svg>
   );
 }

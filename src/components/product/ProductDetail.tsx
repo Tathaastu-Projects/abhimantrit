@@ -13,8 +13,11 @@ import { WishlistButton } from "@/components/product/WishlistButton";
 import { ProductReviews } from "@/components/product/ProductReviews";
 import { RichHtml } from "@/components/product/RichHtml";
 import { FaqAccordion } from "@/components/home/FaqAccordion";
+import { PincodeCheck } from "@/components/product/PincodeCheck";
+import { ProductInfoAccordion } from "@/components/product/ProductInfoAccordion";
 import { cn } from "@/lib/cn";
 import { stripHtml } from "@/lib/richText";
+import { formatINR } from "@/lib/format";
 
 const TRUST = [
   { label: "Lab certified", hint: "Authenticity checked" },
@@ -25,9 +28,11 @@ const TRUST = [
 export function ProductDetail({
   product,
   related,
+  boughtTogether = [],
 }: {
   product: StoreProduct;
   related: StoreProduct[];
+  boughtTogether?: StoreProduct[];
 }) {
   const productFaqs = (product.faqs || []).filter(
     (f) => String(f?.question || "").trim() && String(f?.answer || "").trim(),
@@ -42,9 +47,7 @@ export function ProductDetail({
   );
   const [variantId, setVariantId] = useState<string | undefined>(activeVariants[0]?._id);
   const [msg, setMsg] = useState("");
-  const [storyOpen, setStoryOpen] = useState(false);
 
-  // Keep address bar on slug URL even if user opened an old link
   useEffect(() => {
     const want = productHref(product);
     if (!want || !pathname) return;
@@ -54,12 +57,13 @@ export function ProductDetail({
   }, [pathname, product, router]);
 
   const selected = activeVariants.find((v) => v._id === variantId);
-  const cartLine = useCartStore((s) =>
-    s.items.find(
-      (i) =>
-        i.productId === product._id &&
-        (i.variantId || null) === (selected?._id || null),
-    ) || null,
+  const cartLine = useCartStore(
+    (s) =>
+      s.items.find(
+        (i) =>
+          i.productId === product._id &&
+          (i.variantId || null) === (selected?._id || null),
+      ) || null,
   );
   const inCart = Boolean(cartLine);
   const cartQty = cartLine?.qty || 0;
@@ -113,8 +117,59 @@ export function ProductDetail({
     if (goCheckout) window.location.href = "/checkout";
   }
 
+  const atcControls = (
+    <>
+      {inCart ? (
+        <div
+          className="btn btn-primary flex h-10 min-w-[148px] items-center justify-between gap-1 px-2"
+          role="group"
+          aria-label="Cart quantity"
+        >
+          <button
+            type="button"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-base leading-none transition hover:bg-white/15"
+            aria-label="Decrease quantity"
+            onClick={() => updateQty(product._id, selected?._id || null, cartQty - 1)}
+          >
+            −
+          </button>
+          <span className="min-w-[1.5rem] text-center text-sm font-semibold tabular-nums">
+            {cartQty}
+          </span>
+          <button
+            type="button"
+            className="flex h-8 w-8 items-center justify-center rounded-full text-base leading-none transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-40"
+            aria-label="Increase quantity"
+            disabled={cartQty >= (cartLine?.maxQty ?? stock ?? 99)}
+            onClick={() => updateQty(product._id, selected?._id || null, cartQty + 1)}
+          >
+            +
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          disabled={outOfStock}
+          onClick={() => addToCart(false)}
+          className="btn btn-primary h-10 min-w-[140px] px-5 text-xs disabled:opacity-50"
+        >
+          Add to Cart
+        </button>
+      )}
+      <button
+        type="button"
+        disabled={outOfStock}
+        onClick={() => addToCart(true)}
+        className="btn btn-ghost h-10 px-5 text-xs disabled:opacity-50"
+      >
+        {inCart ? "Checkout" : "Buy Now"}
+      </button>
+      <WishlistButton productId={product._id} />
+    </>
+  );
+
   return (
-    <div className="w-full bg-white">
+    <div className="w-full bg-white pb-24">
       <div className="w-full px-3 py-3 sm:px-4 md:px-5 lg:px-6 xl:px-8">
         <nav className="mb-2 truncate text-[12px] text-ink-soft">
           <Link href="/" className="transition hover:text-forest">
@@ -128,29 +183,27 @@ export function ProductDetail({
           <span className="text-ink">{product.title}</span>
         </nav>
 
-        {/* Gallery sticks while details scroll; after details end, page scrolls image away too */}
         <div className="grid w-full items-start gap-4 lg:grid-cols-2 lg:gap-6 xl:gap-8">
-          {/* Gallery — sticky on desktop, full image always visible */}
           <div className="w-full min-w-0 lg:sticky lg:top-20 lg:self-start">
             <div className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-start gap-2 sm:gap-2.5">
-              <div className="flex aspect-square w-full max-h-[min(72vh,560px)] items-center justify-center overflow-hidden rounded-2xl bg-[#f6f3ee] ring-1 ring-black/[0.04]">
+              <div className="aspect-square w-full max-h-[min(78vh,640px)] overflow-hidden rounded-2xl bg-[#f6f3ee] ring-1 ring-black/[0.04]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={resolveImageUrl(activeImage)}
                   alt={product.title}
-                  className="max-h-full max-w-full object-contain object-center"
+                  className="h-full w-full object-cover object-center"
                 />
               </div>
 
               {images.length > 1 ? (
-                <div className="flex max-h-[min(72vh,560px)] w-[3.75rem] flex-col gap-1.5 overflow-y-auto overscroll-contain sm:w-[4.25rem] sm:gap-2">
+                <div className="flex max-h-[min(78vh,640px)] w-[3.75rem] flex-col gap-1.5 overflow-y-auto overscroll-contain sm:w-[4.25rem] sm:gap-2">
                   {images.slice(0, 8).map((img) => (
                     <button
                       key={img.url}
                       type="button"
                       onClick={() => setActiveImage(img.url)}
                       className={cn(
-                        "flex aspect-square w-full shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#f6f3ee] ring-2 transition",
+                        "aspect-square w-full shrink-0 overflow-hidden rounded-xl bg-[#f6f3ee] ring-2 transition",
                         activeImage === img.url
                           ? "ring-forest"
                           : "ring-transparent hover:ring-black/10",
@@ -160,7 +213,7 @@ export function ProductDetail({
                       <img
                         src={resolveImageUrl(img.url)}
                         alt={img.alt || product.title}
-                        className="max-h-full max-w-full object-contain object-center"
+                        className="h-full w-full object-cover object-center"
                       />
                     </button>
                   ))}
@@ -169,7 +222,6 @@ export function ProductDetail({
             </div>
           </div>
 
-          {/* Details — page scrolls through this first; gallery stays until this section ends */}
           <div className="flex min-w-0 w-full flex-col">
             <div className="flex flex-wrap gap-1.5">
               {product.isBestSeller ? (
@@ -192,11 +244,6 @@ export function ProductDetail({
             <h1 className="mt-1.5 font-display text-[1.4rem] leading-[1.2] tracking-tight text-ink md:text-[1.65rem] xl:text-[1.8rem]">
               {product.title}
             </h1>
-            {product.slug ? (
-              <p className="mt-1 text-xs font-medium tracking-wide text-ink-soft">
-                Slug: <span className="font-mono text-ink">{product.slug}</span>
-              </p>
-            ) : null}
 
             {(product.ratingCount || 0) > 0 ? (
               <p className="mt-1.5 flex items-center gap-2 text-xs text-ink-soft">
@@ -210,13 +257,6 @@ export function ProductDetail({
                   {product.ratingAvg?.toFixed(1)} · {product.ratingCount} reviews
                 </span>
               </p>
-            ) : null}
-
-            {product.shortDescription && stripHtml(product.shortDescription) ? (
-              <RichHtml
-                html={product.shortDescription}
-                className="mt-2 max-w-xl text-[13px] leading-snug text-ink-soft"
-              />
             ) : null}
 
             <div className="mt-2.5 border-y border-[var(--border)] py-2">
@@ -259,55 +299,17 @@ export function ProductDetail({
               {outOfStock ? "Out of stock" : stock <= 5 ? `Only ${stock} left` : "In stock · Ready to ship"}
             </p>
 
-            <div className="mt-2.5 flex flex-wrap items-center gap-2">
-              {inCart ? (
-                <div
-                  className="btn btn-primary flex h-10 min-w-[148px] items-center justify-between gap-1 px-2"
-                  role="group"
-                  aria-label="Cart quantity"
-                >
-                  <button
-                    type="button"
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-base leading-none transition hover:bg-white/15"
-                    aria-label="Decrease quantity"
-                    onClick={() => updateQty(product._id, selected?._id || null, cartQty - 1)}
-                  >
-                    −
-                  </button>
-                  <span className="min-w-[1.5rem] text-center text-sm font-semibold tabular-nums">
-                    {cartQty}
-                  </span>
-                  <button
-                    type="button"
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-base leading-none transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-40"
-                    aria-label="Increase quantity"
-                    disabled={cartQty >= (cartLine?.maxQty ?? stock ?? 99)}
-                    onClick={() => updateQty(product._id, selected?._id || null, cartQty + 1)}
-                  >
-                    +
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  disabled={outOfStock}
-                  onClick={() => addToCart(false)}
-                  className="btn btn-primary h-10 min-w-[140px] px-5 text-xs disabled:opacity-50"
-                >
-                  Add to Cart
-                </button>
-              )}
-              <button
-                type="button"
-                disabled={outOfStock}
-                onClick={() => addToCart(true)}
-                className="btn btn-ghost h-10 px-5 text-xs disabled:opacity-50"
-              >
-                {inCart ? "Checkout" : "Buy Now"}
-              </button>
-              <WishlistButton productId={product._id} />
-            </div>
-            {msg ? <p className="mt-2 text-xs font-medium text-forest">{msg}</p> : null}
+            <div className="mt-2.5 hidden flex-wrap items-center gap-2 lg:flex">{atcControls}</div>
+            {msg ? <p className="mt-2 hidden text-xs font-medium text-forest lg:block">{msg}</p> : null}
+
+            <PincodeCheck />
+
+            {product.shortDescription && stripHtml(product.shortDescription) ? (
+              <RichHtml
+                html={product.shortDescription}
+                className="mt-3 max-w-xl text-[13px] leading-snug text-ink-soft"
+              />
+            ) : null}
 
             <div className="mt-3 -mx-1 flex gap-2 overflow-x-auto overscroll-x-contain px-1 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {TRUST.map((t) => (
@@ -340,26 +342,10 @@ export function ProductDetail({
               </div>
             ) : null}
 
-            {product.description && stripHtml(product.description) ? (
-              <section className="mt-4 border-t border-[var(--border)] pt-3">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-forest">
-                  The story
-                </p>
-                <h2 className="mt-0.5 font-display text-xl text-ink md:text-2xl">About this piece</h2>
-                <RichHtml
-                  html={product.description}
-                  clampLines={storyOpen ? undefined : 3}
-                  className="mt-2 text-[13px] leading-relaxed text-ink-soft md:text-[14px]"
-                />
-                <button
-                  type="button"
-                  onClick={() => setStoryOpen((open) => !open)}
-                  className="mt-1.5 text-[13px] font-semibold text-forest transition hover:underline"
-                >
-                  {storyOpen ? "Show less" : "More"}
-                </button>
-              </section>
-            ) : null}
+            <ProductInfoAccordion
+              sections={product.contentSections}
+              storyHtml={product.description}
+            />
           </div>
         </div>
       </div>
@@ -372,7 +358,9 @@ export function ProductDetail({
             ) : (
               <div className="min-w-0">
                 <h2 className="font-display text-xl text-ink md:text-2xl">FAQs</h2>
-                <p className="mt-0.5 text-[12px] text-ink-soft">No product FAQs yet.</p>
+                <p className="mt-0.5 text-[12px] text-ink-soft">
+                  Product FAQs will appear here once added in admin.
+                </p>
               </div>
             )}
           </div>
@@ -387,8 +375,69 @@ export function ProductDetail({
         </div>
       </section>
 
+      {boughtTogether.length ? (
+        <div className="border-t border-[var(--border)] bg-white">
+          <ProductCarousel
+            title="Frequently bought together"
+            products={boughtTogether}
+            limit={4}
+            variant="related"
+          />
+        </div>
+      ) : null}
+
       <div className="border-t border-[var(--border)] bg-[#faf8f5]">
         <ProductCarousel title="You may also like" products={related} limit={4} variant="related" />
+      </div>
+
+      {/* Sticky Add to Cart — phone + web */}
+      <div className="fixed inset-x-0 bottom-0 z-[65] border-t border-[var(--border)] bg-white/95 px-3 py-2.5 shadow-[0_-8px_24px_rgba(0,0,0,0.08)] backdrop-blur sm:px-5 lg:px-8">
+        <div className="mx-auto flex w-full max-w-6xl items-center gap-3">
+          <div className="hidden min-w-0 flex-1 items-center gap-3 sm:flex">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={resolveImageUrl(activeImage)}
+              alt=""
+              className="h-11 w-11 rounded-lg object-cover ring-1 ring-black/[0.06]"
+            />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-ink">{product.title}</p>
+              <p className="text-sm font-bold text-[var(--sale)]">{formatINR(sale)}</p>
+            </div>
+          </div>
+          <div className="min-w-0 flex-1 sm:hidden">
+            <p className="truncate text-[11px] text-ink-soft">{product.title}</p>
+            <p className="text-sm font-bold text-[var(--sale)]">{formatINR(sale)}</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            {inCart ? (
+              <button
+                type="button"
+                className="btn btn-primary h-10 px-4 text-xs sm:min-w-[9rem] sm:px-5"
+                onClick={() => useCartStore.getState().openDrawer()}
+              >
+                View cart
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={outOfStock}
+                onClick={() => addToCart(false)}
+                className="btn btn-primary h-10 px-4 text-xs disabled:opacity-50 sm:min-w-[9rem] sm:px-5"
+              >
+                Add to Cart
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={outOfStock}
+              onClick={() => addToCart(true)}
+              className="btn btn-ghost h-10 px-3 text-xs disabled:opacity-50 sm:px-5"
+            >
+              Buy Now
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

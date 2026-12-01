@@ -9,6 +9,7 @@ import { cn } from "@/lib/cn";
 
 const FACET_ORDER: { key: keyof CatalogFacets; label: string }[] = [
   { key: "intention", label: "Intention" },
+  { key: "zodiac", label: "By Rashi / Zodiac" },
   { key: "color", label: "Color" },
   { key: "shape", label: "Shape" },
   { key: "origin", label: "Origin" },
@@ -16,7 +17,6 @@ const FACET_ORDER: { key: keyof CatalogFacets; label: string }[] = [
   { key: "mukhi", label: "Mukhi / Faces" },
   { key: "stone", label: "Stone" },
   { key: "jewelryType", label: "Type" },
-  { key: "zodiac", label: "Zodiac" },
   { key: "gender", label: "Gender" },
   { key: "planet", label: "Planet" },
   { key: "tags", label: "Tags" },
@@ -24,11 +24,9 @@ const FACET_ORDER: { key: keyof CatalogFacets; label: string }[] = [
 ];
 
 const PRICE_PRESETS = [
-  { label: "Under ₹2,000", min: undefined, max: 2000 },
-  { label: "₹2,001 – ₹5,000", min: 2001, max: 5000 },
-  { label: "₹5,001 – ₹10,000", min: 5001, max: 10000 },
-  { label: "₹10,001 – ₹25,000", min: 10001, max: 25000 },
-  { label: "₹25,000 & above", min: 25000, max: undefined },
+  { label: "₹0 – ₹500", min: 0, max: 500 },
+  { label: "₹500 – ₹1,000", min: 500, max: 1000 },
+  { label: "₹1,000 & above", min: 1000, max: undefined },
 ];
 
 type Props = {
@@ -120,8 +118,8 @@ export function FilterSidebar({ facets, className }: Props) {
         <div className="space-y-2">
           {PRICE_PRESETS.map((p) => {
             const selected =
-              String(active.minPrice || "") === String(p.min || "") &&
-              String(active.maxPrice || "") === String(p.max || "");
+              String(active.minPrice ?? "") === String(p.min ?? "") &&
+              String(active.maxPrice ?? "") === String(p.max ?? "");
             return (
               <button
                 key={p.label}
@@ -129,9 +127,9 @@ export function FilterSidebar({ facets, className }: Props) {
                 onClick={() => {
                   const params = new URLSearchParams(searchParams.toString());
                   params.delete("page");
-                  if (p.min) params.set("minPrice", String(p.min));
+                  if (p.min != null) params.set("minPrice", String(p.min));
                   else params.delete("minPrice");
-                  if (p.max) params.set("maxPrice", String(p.max));
+                  if (p.max != null) params.set("maxPrice", String(p.max));
                   else params.delete("maxPrice");
                   router.push(`${pathname}?${params.toString()}`);
                 }}

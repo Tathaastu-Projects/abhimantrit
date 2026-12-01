@@ -3,20 +3,36 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 const SORTS = [
-  { value: "featured", label: "Featured" },
-  { value: "best_selling", label: "Best selling" },
+  { value: "featured", label: "Featured (Most Relevant)" },
+  { value: "best_selling", label: "Best Selling" },
   { value: "newest", label: "Newest" },
+  { value: "oldest", label: "Oldest" },
   { value: "price_asc", label: "Price: Low to High" },
   { value: "price_desc", label: "Price: High to Low" },
-  { value: "discount_desc", label: "Biggest discount" },
 ];
+
+const SORT_LABELS: Record<string, string> = Object.fromEntries(
+  SORTS.map((item) => [item.value, item.label]),
+);
 
 export function SortSelect({ options }: { options?: { value: string; label: string }[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const current = searchParams.get("sort") || "featured";
-  const list = options?.length ? options : SORTS;
+  const preferred = ["featured", "best_selling", "newest", "oldest", "price_asc", "price_desc"];
+  const list = (() => {
+    if (!options?.length) return SORTS;
+    const byValue = new Map(options.map((o) => [o.value, o]));
+    const ordered = preferred
+      .map((value) => byValue.get(value))
+      .filter(Boolean)
+      .map((o) => ({
+        value: o!.value,
+        label: SORT_LABELS[o!.value] || o!.label,
+      }));
+    return ordered.length ? ordered : SORTS;
+  })();
 
   return (
     <label className="flex items-center gap-2 text-sm">

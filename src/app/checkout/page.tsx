@@ -12,9 +12,12 @@ import {
   validateCoupon,
 } from "@/lib/api";
 import { stashPurchaseValue } from "@/lib/analytics";
+import { BUSINESS } from "@/lib/business";
 import { formatINR } from "@/lib/format";
 import { checkoutLoginHref } from "@/lib/requireCheckoutLogin";
 import type { CouponValidation } from "@/types/product";
+
+const COD_MAX = BUSINESS.codMaxAmount;
 
 const fieldClass =
   "w-full rounded-[0.9rem] border border-[var(--border)] bg-white/70 px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-temple/30";
@@ -62,6 +65,13 @@ export default function CheckoutPage() {
   const subtotal = mounted ? subtotalFn() : 0;
   const discount = coupon?.discount || 0;
   const total = Math.max(0, subtotal - discount);
+  const codAllowed = total <= COD_MAX;
+
+  useEffect(() => {
+    if (!codAllowed && paymentMethod === "cod") {
+      setPaymentMethod("online");
+    }
+  }, [codAllowed, paymentMethod]);
 
   if (!mounted || !authReady) {
     return (
@@ -123,6 +133,11 @@ export default function CheckoutPage() {
     let paymentToken = "";
     let phoneDigits = "";
     try {
+      if (paymentMethod === "cod" && total > COD_MAX) {
+        throw new Error(
+          `Cash on Delivery is available only for orders up to ${formatINR(COD_MAX)}. Please pay online.`,
+        );
+      }
       phoneDigits = String(fd.get("phone") || customer?.phone || "").replace(/\D/g, "").slice(-10);
       if (phoneDigits.length !== 10) {
         throw new Error("Enter a valid 10-digit mobile number");
@@ -152,7 +167,7 @@ export default function CheckoutPage() {
             variantId: i.variantId || null,
             quantity: i.qty,
           })),
-          paymentMethod,
+          paymentMethod: paymentMethod === "cod" && total > COD_MAX ? "online" : paymentMethod,
           // Only send when a valid coupon was applied (never required)
           ...(coupon?.code ? { couponCode: coupon.code } : {}),
           notes: String(fd.get("notes") || ""),
@@ -206,7 +221,8 @@ export default function CheckoutPage() {
     <div className="container-pad py-10 md:py-14">
       <h1 className="font-display text-4xl">Checkout</h1>
       <p className="mt-2 text-ink-soft">
-        Pay with Cash on Delivery or online (Easebuzz). Coupon code is optional.
+        COD available up to {formatINR(COD_MAX)}. Above that, please pay online (Easebuzz). Coupon
+        code is optional.
       </p>
 
       <form onSubmit={onSubmit} className="mt-8 grid gap-10 lg:grid-cols-[1.3fr_0.7fr]">
@@ -254,25 +270,42 @@ export default function CheckoutPage() {
           <section className="rounded-3xl border border-[var(--border)] bg-temple/5 p-6">
             <h2 className="font-display text-2xl">Payment</h2>
             <div className="mt-4 space-y-3 text-sm">
-              <label className="flex items-center gap-3">
+              <label
+                className={`flex items-start gap-3 ${codAllowed ? "" : "cursor-not-allowed opacity-55"}`}
+              >
                 <input
                   type="radio"
                   name="pay"
                   checked={paymentMethod === "cod"}
-                  onChange={() => setPaymentMethod("cod")}
-                  className="accent-temple"
+                  disabled={!codAllowed}
+                  onChange={() => {
+                    if (codAllowed) setPaymentMethod("cod");
+                  }}
+                  className="mt-0.5 accent-temple"
                 />
-                Cash on Delivery (COD)
+                <span>
+                  <span className="font-medium">Cash on Delivery (COD)</span>
+                  <span className="mt-0.5 block text-[12px] text-ink-soft">
+                    {codAllowed
+                      ? `Available for orders up to ${formatINR(COD_MAX)}`
+                      : `Not available above ${formatINR(COD_MAX)} — please pay online`}
+                  </span>
+                </span>
               </label>
-              <label className="flex items-center gap-3">
+              <label className="flex items-start gap-3">
                 <input
                   type="radio"
                   name="pay"
                   checked={paymentMethod === "online"}
                   onChange={() => setPaymentMethod("online")}
-                  className="accent-temple"
+                  className="mt-0.5 accent-temple"
                 />
-                Pay online (Easebuzz — UPI / Cards / Netbanking)
+                <span>
+                  <span className="font-medium">Pay online (Easebuzz — UPI / Cards / Netbanking)</span>
+                  <span className="mt-0.5 block text-[12px] text-ink-soft">
+                    Required for orders above {formatINR(COD_MAX)}
+                  </span>
+                </span>
               </label>
             </div>
           </section>
