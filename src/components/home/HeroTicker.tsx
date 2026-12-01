@@ -1,3 +1,7 @@
+"use client";
+
+import { SeamlessMarquee } from "@/components/ui/SeamlessMarquee";
+
 const DEFAULT_PHRASES = [
   "💎 Energised Crystals by Dr. Priyanka Singh",
   "✅ X-Ray & Lab-Certified",
@@ -17,28 +21,13 @@ export function HeroTicker({ phrases }: { phrases?: string[] }) {
       : DEFAULT_PHRASES;
 
   return (
-    <section className="hero-ticker" aria-label="Abhimantrit highlights">
-      <div className="hero-ticker__track py-2.5">
-        <PhraseRun phrases={items} />
-        <PhraseRun phrases={items} hidden />
-      </div>
+    <section className="hero-ticker py-2.5" aria-label="Abhimantrit highlights">
+      <SeamlessMarquee
+        items={items}
+        durationSec={50}
+        itemClassName="px-4 text-[13px] font-medium tracking-[0.04em] text-white md:text-sm"
+        separatorClassName="text-white/45"
+      />
     </section>
-  );
-}
-
-function PhraseRun({ phrases, hidden = false }: { phrases: string[]; hidden?: boolean }) {
-  return (
-    <div className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
-      {[0, 1].map((copy) =>
-        phrases.map((phrase) => (
-          <span
-            key={`${copy}-${phrase}`}
-            className="px-8 text-[13px] font-medium tracking-[0.04em] whitespace-nowrap md:text-sm"
-          >
-            {phrase}
-          </span>
-        )),
-      )}
-    </div>
   );
 }

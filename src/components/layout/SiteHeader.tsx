@@ -7,6 +7,7 @@ import type { StoreMenu } from "@/types/product";
 import { useCartStore } from "@/lib/cart-store";
 import { useAuthStore } from "@/lib/auth-store";
 import { SearchBox } from "@/components/layout/SearchBox";
+import { SeamlessMarquee } from "@/components/ui/SeamlessMarquee";
 import { cn } from "@/lib/cn";
 
 const DEFAULT_HEADER_BAR = [
@@ -173,29 +174,24 @@ function SiteHeaderShell({
           : "sticky top-0 bg-white shadow-sm",
       )}
     >
-      {/* Top utility bar — managed from Admin → Home Page → Top header bar */}
+      {/* Top utility bar — seamless marquee (Admin → Home Page → Top header bar) */}
       <div
         className={cn(
-          "hidden px-4 py-1.5 sm:block md:px-6 lg:px-8",
+          "hidden sm:block",
           transparent
             ? "border-b border-white/15 bg-forest/55 backdrop-blur-md"
             : "border-b border-forest-deep bg-forest",
         )}
       >
-        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 text-[11px] text-white md:text-xs">
-          <span aria-hidden />
-          <p className="text-center tracking-wide text-white">
-            {barItems.map((phrase, index) => (
-              <span key={`${index}-${phrase}`}>
-                {index > 0 ? (
-                  <span className="mx-2 text-white/50" aria-hidden>
-                    |
-                  </span>
-                ) : null}
-                {phrase}
-              </span>
-            ))}
-          </p>
+        <div className="flex items-center gap-3 px-3 py-1.5 text-[11px] text-white md:gap-4 md:px-6 md:text-xs lg:px-8">
+          <SeamlessMarquee
+            className="min-w-0 flex-1"
+            items={barItems}
+            durationSec={42}
+            aria-label="Store highlights"
+            itemClassName="text-[11px] tracking-wide text-white md:text-xs"
+            separatorClassName="mx-2.5 text-white/50"
+          />
           <div className="flex shrink-0 items-center justify-end gap-3 whitespace-nowrap tracking-wide text-white">
             <Link href="/account" className="hover:text-white/80">
               Account

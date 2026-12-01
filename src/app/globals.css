@@ -867,26 +867,35 @@ a {
   }
 }
 
-/* Home hero ticker — continuous loop, same motion as the reviews row */
+/* Seamless infinite marquees — track is [half][half], animate -50% (no blank gap) */
+.seamless-marquee {
+  position: relative;
+  overflow: hidden;
+}
+
+.seamless-marquee__track {
+  display: flex;
+  width: max-content;
+  gap: 0;
+  animation-name: reviews-marquee-left;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.seamless-marquee:hover .seamless-marquee__track {
+  animation-play-state: paused;
+}
+
 .hero-ticker {
   overflow: hidden;
   background: var(--forest-deep);
   color: #fff;
 }
 
-.hero-ticker__track {
-  display: flex;
-  width: max-content;
-  animation: reviews-marquee-left 55s linear infinite;
-}
-
-.hero-ticker:hover .hero-ticker__track {
-  animation-play-state: paused;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .hero-ticker__track {
-    animation: none;
+  .seamless-marquee__track {
+    animation: none !important;
   }
 }
 /* Product rich-text descriptions from admin */
