@@ -46,7 +46,11 @@ function friendlyFirebaseError(err: unknown) {
     return "Invalid phone number. Use a valid 10-digit Indian mobile number.";
   }
   if (code === "auth/captcha-check-failed") {
-    return "reCAPTCHA check failed. Refresh the page and try again.";
+    return (
+      "reCAPTCHA failed for this domain. In Firebase Console → Authentication → Settings → Authorized domains, " +
+      "add abhimantritstore.com (and www.abhimantritstore.com if you use www). " +
+      "Also allow this domain on the Browser API key HTTP referrers, then refresh and try again."
+    );
   }
   return raw.replace(/^Firebase:\s*/i, "");
 }
@@ -106,18 +110,36 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
     }
 
     const verifier = new RecaptchaVerifier(auth, mount, {
-      size: "invisible",
+      // Visible widget is more reliable on production than invisible
+      size: "normal",
       callback: () => {
         /* solved */
       },
       "expired-callback": () => {
-        setError("reCAPTCHA expired. Tap Send OTP again.");
+        setError("reCAPTCHA expired. Solve it again, then tap Send OTP.");
       },
     });
     widgetIdRef.current = await verifier.render();
     verifierRef.current = verifier;
     return verifier;
   }
+
+  // Prefetch visible captcha on phone step
+  useEffect(() => {
+    if (step !== "phone" || !isFirebaseConfigured()) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        if (!verifierRef.current) await createVerifier();
+      } catch (err) {
+        if (!cancelled) setError(friendlyFirebaseError(err));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
 
   async function sendOtp(e: FormEvent) {
     e.preventDefault();
@@ -131,7 +153,7 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
     setLoading(true);
     try {
       const auth = getFirebaseAuth();
-      const verifier = await createVerifier();
+      const verifier = verifierRef.current || (await createVerifier());
       const confirmation = await signInWithPhoneNumber(auth, e164, verifier);
       confirmationRef.current = confirmation;
       setStep("otp");
@@ -140,6 +162,11 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
     } catch (err) {
       clearVerifier();
       setError(friendlyFirebaseError(err));
+      try {
+        await createVerifier();
+      } catch {
+        /* ignore second failure */
+      }
     } finally {
       setLoading(false);
     }
@@ -224,7 +251,12 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
             </div>
           </label>
 
-          <div ref={captchaHostRef} className="min-h-0" />
+          <div>
+            <p className="mb-2 text-[12px] font-medium tracking-wide text-ink-soft">
+              Complete reCAPTCHA, then send OTP
+            </p>
+            <div ref={captchaHostRef} className="min-h-[78px]" />
+          </div>
 
           <button
             type="submit"
