@@ -1,9 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import {
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import type { MenuItem, StoreMenu } from "@/types/product";
+import type { MenuItem, MenuLink, StoreMenu } from "@/types/product";
 import { useCartStore } from "@/lib/cart-store";
 import { useAuthStore } from "@/lib/auth-store";
 import { SearchBox } from "@/components/layout/SearchBox";
@@ -165,7 +173,13 @@ export function SiteHeader({ menu, logoSrc, headerBar }: Props) {
 
 function SiteHeaderInner({ menu, logoSrc, headerBar }: Props) {
   const navItems = useMemo(() => {
-    const primary = menu?.primary?.filter((item) => item?.label && item?.href) || [];
+    const primary = (menu?.primary?.filter((item) => item?.label && item?.href) || []).map(
+      (item) => ({
+        ...item,
+        // "By Price" dropdown column is not used in any category menu
+        columns: item.columns?.filter((col) => !/price/i.test(col.title || "")),
+      }),
+    );
     return (primary.length ? primary : MAIN_NAV) as NavItem[];
   }, [menu]);
   const activeId = useActiveNavId(navItems);
@@ -375,58 +389,16 @@ function SiteHeaderShell({
                     {hasCols ? <ChevronDown /> : null}
                   </Link>
                   {showPanel ? (
-                    <div className="absolute left-1/2 top-full z-[60] w-[min(92vw,42rem)] -translate-x-1/2 pt-2">
+                    <DropdownPanel>
                       {/* Force dark ink on white panel — do not inherit video-header white text */}
-                      <div className="rounded-2xl border border-[var(--border)] bg-white p-4 text-[#1a1a1a] shadow-[0_16px_40px_rgba(15,61,46,0.14)]">
-                        <div
-                          className={cn(
-                            "grid gap-4",
-                            (item.columns?.length || 0) > 2 ? "grid-cols-3" : "grid-cols-2",
-                          )}
-                        >
-                          {(item.columns || []).map((col) => (
-                            <div key={col.title}>
-                              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8a6a12]">
-                                {col.title}
-                              </p>
-                              <ul className="mt-2 space-y-1">
-                                {(col.links || []).slice(0, 10).map((link) => {
-                                  const selected = searchParams
-                                    ? isMenuLinkSelected(link.href, pathname, searchParams)
-                                    : false;
-                                  const href = mergeMenuHref(link.href, searchParams);
-                                  return (
-                                    <li key={`${col.title}-${link.href}-${link.label}`}>
-                                      <Link
-                                        href={href}
-                                        aria-current={selected ? "true" : undefined}
-                                        className={cn(
-                                          "flex items-center justify-between gap-2 rounded-md px-1.5 py-1 text-[13px] hover:bg-[#f3efe6] hover:!text-[#1b4332]",
-                                          selected
-                                            ? "bg-[#F3B754]/35 font-semibold !text-[#1a1a1a] ring-1 ring-[#F3B754]/60"
-                                            : "!text-[#1a1a1a]",
-                                        )}
-                                      >
-                                        <span>{link.label}</span>
-                                        {selected ? (
-                                          <span className="text-[10px] font-bold uppercase tracking-wide text-forest">
-                                            Selected
-                                          </span>
-                                        ) : link.badge ? (
-                                          <span className="text-[10px] font-semibold !text-[#c45c26]">
-                                            {link.badge}
-                                          </span>
-                                        ) : null}
-                                      </Link>
-                                    </li>
-                                  );
-                                })}
-                              </ul>
-                            </div>
-                          ))}
-                        </div>
+                      <div className="rounded-2xl border border-[var(--border)] bg-white p-5 text-[#1a1a1a] shadow-[0_16px_40px_rgba(15,61,46,0.14)]">
+                        <MenuColumns
+                          item={item}
+                          pathname={pathname}
+                          searchParams={searchParams}
+                        />
                       </div>
-                    </div>
+                    </DropdownPanel>
                   ) : null}
                 </div>
               );
@@ -520,11 +492,17 @@ function SiteHeaderShell({
                   </div>
                   {hasCols && expanded ? (
                     <div className="mb-2 space-y-3 border-l border-[var(--border)] py-1 pl-4">
-                      {(item.columns || []).map((col) => (
-                        <div key={col.title}>
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-brass">
-                            {col.title}
-                          </p>
+                      {(item.columns || []).map((col, ci) => (
+                        <div key={col.title || `col-${ci}`}>
+                          {col.title ? (
+                            <Link
+                              href={col.href ? mergeMenuHref(col.href, searchParams) : item.href}
+                              className="block text-[11px] font-bold uppercase tracking-[0.12em] text-brass hover:underline"
+                              onClick={() => setOpen(false)}
+                            >
+                              {col.title}
+                            </Link>
+                          ) : null}
                           <ul className="mt-1 space-y-0.5">
                             {(col.links || []).map((link) => {
                               const selected = searchParams
@@ -538,6 +516,7 @@ function SiteHeaderShell({
                                     aria-current={selected ? "true" : undefined}
                                     className={cn(
                                       "flex items-center justify-between rounded-md px-2 py-1.5 text-sm hover:bg-mist hover:text-forest",
+                                      link.kind === "subheading" && "font-semibold",
                                       selected
                                         ? "bg-[#F3B754]/35 font-semibold text-ink"
                                         : "text-ink-soft",
@@ -580,6 +559,196 @@ function SiteHeaderShell({
         </div>
       ) : null}
     </header>
+  );
+}
+
+/**
+ * Dropdown wrapper: centred under its nav item, then nudged sideways so it never
+ * runs past the left/right edge of the screen.
+ */
+function DropdownPanel({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.marginLeft = "0px";
+    const rect = el.getBoundingClientRect();
+    const edge = 12;
+    const vw = document.documentElement.clientWidth;
+    let shift = 0;
+    if (rect.left < edge) shift = edge - rect.left;
+    else if (rect.right > vw - edge) shift = vw - edge - rect.right;
+    el.style.marginLeft = `${Math.round(shift)}px`;
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className="absolute left-1/2 top-full z-[60] w-max max-w-[96vw] -translate-x-1/2 pt-2"
+    >
+      {children}
+    </div>
+  );
+}
+
+/** One link row inside a desktop dropdown column. */
+function MenuLinkRow({
+  link,
+  pathname,
+  searchParams,
+}: {
+  link: MenuLink;
+  pathname: string;
+  searchParams?: URLSearchParams | null;
+}) {
+  const selected = searchParams ? isMenuLinkSelected(link.href, pathname, searchParams) : false;
+  const href = mergeMenuHref(link.href, searchParams);
+  const isSub = link.kind === "subheading";
+  return (
+    <li className={isSub ? "pt-1.5 first:pt-0" : undefined}>
+      <Link
+        href={href}
+        aria-current={selected ? "true" : undefined}
+        className={cn(
+          "flex items-center justify-between gap-2 rounded-md px-1.5 py-1 text-[13px] hover:bg-[#f3efe6] hover:!text-[#1b4332]",
+          isSub && "font-semibold",
+          selected
+            ? "bg-[#F3B754]/35 font-semibold !text-[#1a1a1a] ring-1 ring-[#F3B754]/60"
+            : "!text-[#1a1a1a]",
+        )}
+      >
+        <span>{link.label}</span>
+        {selected ? (
+          <span className="text-[10px] font-bold uppercase tracking-wide text-forest">Selected</span>
+        ) : link.badge ? (
+          <span className="text-[10px] font-semibold !text-[#c45c26]">{link.badge}</span>
+        ) : null}
+      </Link>
+    </li>
+  );
+}
+
+/**
+ * Desktop dropdown content.
+ * - Columns WITH a heading (e.g. "Shop by Crystals"): only the headings are listed; CLICKING a
+ *   heading opens a side flyout with its links (PDP / collection). The flyout starts with a
+ *   "View all …" link to the collection page.
+ * - Columns without a heading (e.g. Tumbles): the links are listed directly.
+ */
+function MenuColumns({
+  item,
+  pathname,
+  searchParams,
+}: {
+  item: NavItem;
+  pathname: string;
+  searchParams?: URLSearchParams | null;
+}) {
+  const columns = (item.columns || []).filter((c) => c.links?.length);
+  const hasHeadings = columns.some((c) => c.title);
+  const [active, setActive] = useState<number | null>(null);
+  const [flip, setFlip] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  if (!hasHeadings) {
+    return (
+      <div className="flex items-start gap-8">
+        {columns.map((col, i) => (
+          <ul key={col.title || `col-${i}`} className="min-w-[8.5rem] space-y-0.5">
+            {col.links.map((link) => (
+              <MenuLinkRow
+                key={`${link.href}-${link.label}`}
+                link={link}
+                pathname={pathname}
+                searchParams={searchParams}
+              />
+            ))}
+          </ul>
+        ))}
+      </div>
+    );
+  }
+
+  const toggleFlyout = (index: number) => {
+    if (active === index) {
+      setActive(null);
+      return;
+    }
+    const rect = boxRef.current?.getBoundingClientRect();
+    // Not enough room on the right for the flyout (~19rem)? Open it to the left instead.
+    if (rect) setFlip(document.documentElement.clientWidth - rect.right < 340);
+    setActive(index);
+  };
+
+  const activeCol = active != null ? columns[active] : null;
+
+  return (
+    <div ref={boxRef} className="relative min-w-[15rem]">
+      <ul className="space-y-0.5">
+        {columns.map((col, i) => {
+          const isActive = active === i;
+          return (
+            <li key={col.title || `col-${i}`}>
+              <button
+                type="button"
+                onClick={() => toggleFlyout(i)}
+                aria-haspopup="true"
+                aria-expanded={isActive}
+                className={cn(
+                  "flex w-full items-center justify-between gap-6 rounded-md px-2.5 py-2 text-left text-[12px] font-bold uppercase tracking-[0.1em] text-[#8a6a12] hover:bg-[#f3efe6]",
+                  isActive && "bg-[#f3efe6]",
+                )}
+              >
+                <span>{col.title}</span>
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  className={cn(flip && "rotate-180")}
+                  aria-hidden
+                >
+                  <path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      {activeCol ? (
+        <div
+          className={cn(
+            "absolute -top-5 z-10",
+            flip ? "right-[calc(100%+1.25rem)] pr-2" : "left-[calc(100%+1.25rem)] pl-2",
+          )}
+        >
+          <div className="max-h-[75vh] min-w-[15rem] max-w-[20rem] overflow-y-auto rounded-2xl border border-[var(--border)] bg-white p-4 text-[#1a1a1a] shadow-[0_16px_40px_rgba(15,61,46,0.14)]">
+            {activeCol.href ? (
+              <Link
+                href={mergeMenuHref(activeCol.href, searchParams)}
+                className="mb-2 block rounded-md bg-[#fbf3e1] px-2.5 py-1.5 text-[12px] font-bold uppercase tracking-[0.08em] !text-[#8a6a12] hover:bg-[#f6e8c4]"
+              >
+                View all {activeCol.title.replace(/^Shop\s+(by\s+)?/i, "")} →
+              </Link>
+            ) : null}
+            <ul className="space-y-0.5">
+              {activeCol.links.map((link) => (
+                <MenuLinkRow
+                  key={`${link.href}-${link.label}`}
+                  link={link}
+                  pathname={pathname}
+                  searchParams={searchParams}
+                />
+              ))}
+            </ul>
+          </div>
+        </div>
+      ) : null}
+    </div>
   );
 }
 

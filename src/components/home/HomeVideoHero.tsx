@@ -19,8 +19,11 @@ type Props = {
   brandName?: string;
 };
 
+const HERO_TITLE = "Energised Crystals & Rudraksha by Dr. Priyanka Singh";
+const HERO_SUBTITLE = "Energised With Vedic Rituals, Bringing Meaning To Life";
+
 /**
- * Full-viewport looping background video (no overlay logo/text).
+ * Full-viewport looping background video with a centered title + subtitle.
  * Instant paint from poster image; video fades in when enough data is ready.
  */
 export function HomeVideoHero({
@@ -201,6 +204,21 @@ export function HomeVideoHero({
         className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-[linear-gradient(180deg,rgba(12,10,8,0.35)_0%,rgba(12,10,8,0)_100%)]"
         aria-hidden
       />
+
+      {/* Soft dark wash behind the text so it stays readable on any frame */}
+      <div
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(12,10,8,0.45)_0%,rgba(12,10,8,0.15)_60%,rgba(12,10,8,0)_100%)]"
+        aria-hidden
+      />
+
+      <div className="pointer-events-none relative z-10 mx-auto flex max-w-4xl flex-col items-center px-5 text-center text-white">
+        <h1 className="font-display text-[1.75rem] font-semibold leading-tight tracking-tight [text-shadow:0_2px_18px_rgba(0,0,0,0.55)] sm:text-4xl md:text-5xl lg:text-[3.4rem]">
+          {HERO_TITLE}
+        </h1>
+        <p className="mt-3 text-sm leading-relaxed text-white/95 [text-shadow:0_1px_10px_rgba(0,0,0,0.6)] sm:text-base md:mt-4 md:text-lg lg:text-xl">
+          {HERO_SUBTITLE}
+        </p>
+      </div>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-7 z-10 flex justify-center">
         <button

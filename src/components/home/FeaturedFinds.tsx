@@ -46,7 +46,8 @@ export function FeaturedFinds({ featured }: { featured?: FeaturedFindsContent | 
     ? featured.points
     : ["Authentically Sourced", "Mindful Rituals", "Positive Energy", "Traditional Craftsmanship"];
   const ctaLabel = featured?.ctaLabel || "Shop now";
-  const ctaHref = featured?.ctaHref || "/product/gm-karungali-mala";
+  // Always go to the Mala category page
+  const ctaHref = "/mala";
   const video = resolveBannerUrl(featured?.videoUrl);
   const image = resolveBannerUrl(featured?.imageUrl);
   const videoEmbed = getEmbedUrl(video);

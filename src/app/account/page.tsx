@@ -24,8 +24,11 @@ function AccountPageInner() {
   const searchParams = useSearchParams();
   const nextPath = safeNextPath(searchParams.get("next"));
   const { token, customer, setSession, clearSession } = useAuthStore();
-  const [mode, setMode] = useState<"otp" | "login" | "register">(
-    isFirebaseConfigured() ? "otp" : "login",
+  const otpAvailable = isFirebaseConfigured();
+  // Sign up is shown first (default). Sign in has two methods: OTP or password.
+  const [tab, setTab] = useState<"signup" | "signin">("signup");
+  const [method, setMethod] = useState<"otp" | "password">(
+    otpAvailable ? "otp" : "password",
   );
   const [error, setError] = useState("");
   const [phoneDigits, setPhoneDigits] = useState("");
@@ -61,7 +64,7 @@ function AccountPageInner() {
     setError("");
     const fd = new FormData(e.currentTarget);
     try {
-      if (mode === "login") {
+      if (tab === "signin" && method === "password") {
         const phone = onlyPhoneDigits(phoneDigits);
         const email = String(fd.get("email") || "").trim();
         const password = String(fd.get("password") || "");
@@ -104,9 +107,15 @@ function AccountPageInner() {
           <div>
             <h1 className="font-display text-4xl">Hello, {customer.name}</h1>
             <p className="mt-2 text-ink-soft">{customer.email}</p>
-            {customer.phone ? <p className="mt-1 text-sm text-ink-soft">{customer.phone}</p> : null}
+            {customer.phone ? (
+              <p className="mt-1 text-sm text-ink-soft">{customer.phone}</p>
+            ) : null}
           </div>
-          <button type="button" className="btn btn-ghost" onClick={() => clearSession()}>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => clearSession()}
+          >
             Log out
           </button>
         </div>
@@ -138,11 +147,15 @@ function AccountPageInner() {
                   >
                     <div className="flex flex-wrap justify-between gap-2">
                       <span className="font-semibold">{o.orderNumber}</span>
-                      <span className="text-ink-soft capitalize">{o.status}</span>
+                      <span className="text-ink-soft capitalize">
+                        {o.status}
+                      </span>
                     </div>
                     <p className="mt-1 text-ink-soft">
-                      {o.pricing?.total != null ? formatINR(o.pricing.total) : ""} ·{" "}
-                      {o.paymentStatus || "pending"}
+                      {o.pricing?.total != null
+                        ? formatINR(o.pricing.total)
+                        : ""}{" "}
+                      · {o.paymentStatus || "pending"}
                     </p>
                   </li>
                 );
@@ -166,11 +179,17 @@ function AccountPageInner() {
     );
   }
 
-  const tabs: Array<{ id: "otp" | "login" | "register"; label: string; show?: boolean }> = [
-    { id: "otp", label: "OTP login", show: isFirebaseConfigured() },
-    { id: "login", label: "Password", show: true },
-    { id: "register", label: "Register", show: true },
+  const tabs: Array<{ id: "signup" | "signin"; label: string }> = [
+    { id: "signup", label: "Sign up" },
+    { id: "signin", label: "Sign in" },
   ];
+  const forCheckout = nextPath === "/checkout";
+
+  function switchTab(next: "signup" | "signin") {
+    setTab(next);
+    setError("");
+    setPhoneDigits("");
+  }
 
   return (
     <section className="relative overflow-hidden">
@@ -190,137 +209,212 @@ function AccountPageInner() {
       <div className="container-pad relative py-8 sm:py-10">
         {/* container-pad forces max-width:none — keep auth column narrow via inner wrap */}
         <div className="mx-auto flex w-full max-w-[24rem] flex-col">
-          <h1 className="font-display text-center text-[2.35rem] leading-[1.1] text-forest sm:text-[2.75rem]">
-            {mode === "otp" ? "Welcome back" : mode === "login" ? "Sign in" : "Create account"}
+          <h1 className="font-display whitespace-nowrap text-center text-[1.75rem] leading-[1.15] text-forest sm:text-[2rem]">
+            {tab === "signup" ? "Create your account" : "Welcome back"}
           </h1>
           <p className="mt-3 text-center text-[15px] leading-relaxed text-ink-soft">
-            {mode === "register"
-              ? "Fill your details, verify your mobile with OTP, and your account is ready."
-              : nextPath === "/checkout"
+            {tab === "signup"
+              ? forCheckout
+                ? "Create an account to continue to checkout. We’ll verify your mobile number with an OTP."
+                : "Enter your details and verify your mobile number with an OTP to get started."
+              : forCheckout
                 ? "Sign in to continue to checkout."
-                : mode === "otp"
-                  ? "Enter your registered mobile number — we’ll send a one-time code."
-                  : "Sign in with your mobile number or email and password."}
+                : "Sign in to your account to track orders and check out faster."}
           </p>
 
           <div
             role="tablist"
-            aria-label="Sign in method"
-            className="mt-8 flex w-full items-end justify-center gap-6 border-b border-forest/15"
+            aria-label="Account"
+            className="mt-8 flex w-full items-end justify-center gap-10 border-b border-forest/15"
           >
-            {tabs
-              .filter((t) => t.show)
-              .map((tab) => {
-                const active = mode === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => {
-                      setMode(tab.id);
-                      setError("");
-                      setPhoneDigits("");
-                    }}
+            {tabs.map((t) => {
+              const active = tab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => switchTab(t.id)}
+                  className={[
+                    "relative -mb-px pb-3 text-[14px] tracking-[0.08em] uppercase transition",
+                    active
+                      ? "font-semibold text-forest"
+                      : "font-medium text-ink-soft hover:text-forest",
+                  ].join(" ")}
+                >
+                  {t.label}
+                  <span
                     className={[
-                      "relative -mb-px pb-3 text-[13px] tracking-[0.08em] uppercase transition",
+                      "absolute inset-x-0 bottom-0 h-[2px] origin-center transition",
                       active
-                        ? "font-semibold text-forest"
-                        : "font-medium text-ink-soft hover:text-forest",
+                        ? "scale-x-100 bg-brass"
+                        : "scale-x-0 bg-transparent",
                     ].join(" ")}
-                  >
-                    {tab.label}
-                    <span
-                      className={[
-                        "absolute inset-x-0 bottom-0 h-[2px] origin-center transition",
-                        active ? "scale-x-100 bg-brass" : "scale-x-0 bg-transparent",
-                      ].join(" ")}
-                    />
-                  </button>
-                );
-              })}
+                  />
+                </button>
+              );
+            })}
           </div>
 
           <div className="mt-8 w-full">
-            {mode === "otp" ? (
-              <PhoneOtpAuth
-                key="otp-login"
-                mode="login"
-                nextPath={nextPath || undefined}
-                onSwitchMode={(m) => setMode(m === "register" ? "register" : "otp")}
-              />
-            ) : mode === "register" ? (
+            {tab === "signup" ? (
               <PhoneOtpAuth
                 key="otp-register"
                 mode="register"
                 nextPath={nextPath || undefined}
-                onSwitchMode={(m) => setMode(m === "login" ? "otp" : "register")}
+                onSwitchMode={(m) =>
+                  switchTab(m === "login" ? "signin" : "signup")
+                }
               />
             ) : (
-              <form onSubmit={onSubmit} className="space-y-4">
-                <label className="block space-y-1.5">
-                  <span className="text-[12px] font-medium tracking-wide text-ink-soft">
-                    Mobile number (or email below)
-                  </span>
-                  <div className="flex overflow-hidden rounded-lg border border-forest/20 bg-[#fffdf8] transition focus-within:border-forest/45 focus-within:bg-white">
-                    <span className="inline-flex items-center border-r border-forest/15 bg-forest/[0.04] px-3.5 text-[15px] font-medium text-forest">
-                      +91
-                    </span>
-                    <input
-                      name="phone"
-                      value={phoneDigits}
-                      onChange={(e) => setPhoneDigits(onlyPhoneDigits(e.target.value))}
-                      onPaste={(e) => {
-                        e.preventDefault();
-                        setPhoneDigits(onlyPhoneDigits(e.clipboardData.getData("text")));
-                      }}
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      maxLength={10}
-                      placeholder="10-digit number"
-                      className="w-full bg-transparent px-4 py-3.5 text-[15px] text-ink outline-none placeholder:text-ink-soft/70"
-                      autoComplete="tel-national"
-                    />
+              <>
+                {otpAvailable ? (
+                  <div
+                    role="radiogroup"
+                    aria-label="Sign in method"
+                    className="mb-6 grid grid-cols-2 gap-1 rounded-full border border-forest/15 bg-white/70 p-1"
+                  >
+                    {(
+                      [
+                        { id: "otp", label: "Sign in with OTP" },
+                        { id: "password", label: "Sign in with password" },
+                      ] as const
+                    ).map((m) => {
+                      const active = method === m.id;
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => {
+                            setMethod(m.id);
+                            setError("");
+                            setPhoneDigits("");
+                          }}
+                          className={[
+                            "rounded-full px-3 py-2.5 text-[12.5px] font-semibold transition",
+                            active
+                              ? "bg-forest text-white shadow-sm"
+                              : "text-ink-soft hover:text-forest",
+                          ].join(" ")}
+                        >
+                          {m.label}
+                        </button>
+                      );
+                    })}
                   </div>
-                </label>
+                ) : null}
 
-                <label className="block space-y-1.5">
-                  <span className="text-[12px] font-medium tracking-wide text-ink-soft">
-                    Email{" "}
-                    <span className="font-normal opacity-70">(optional if mobile entered)</span>
-                  </span>
-                  <input
-                    name="email"
-                    type="email"
-                    placeholder="you@example.com"
-                    className={field}
-                    autoComplete="email"
-                  />
-                </label>
+                {method === "otp" && otpAvailable ? (
+                  <>
+                    <p className="mb-4 text-center text-[13.5px] leading-relaxed text-ink-soft">
+                      Enter your registered mobile number. We’ll text you a
+                      6-digit code to sign in.
+                    </p>
+                    <PhoneOtpAuth
+                      key="otp-login"
+                      mode="login"
+                      nextPath={nextPath || undefined}
+                      onSwitchMode={(m) =>
+                        switchTab(m === "register" ? "signup" : "signin")
+                      }
+                    />
+                  </>
+                ) : (
+                  <form onSubmit={onSubmit} className="space-y-4">
+                    <label className="block space-y-1.5">
+                      <span className="text-[12px] font-medium tracking-wide text-ink-soft">
+                        Mobile number
+                      </span>
+                      <div className="flex overflow-hidden rounded-lg border border-forest/20 bg-[#fffdf8] transition focus-within:border-forest/45 focus-within:bg-white">
+                        <span className="inline-flex items-center border-r border-forest/15 bg-forest/[0.04] px-3.5 text-[15px] font-medium text-forest">
+                          +91
+                        </span>
+                        <input
+                          name="phone"
+                          value={phoneDigits}
+                          onChange={(e) =>
+                            setPhoneDigits(onlyPhoneDigits(e.target.value))
+                          }
+                          onPaste={(e) => {
+                            e.preventDefault();
+                            setPhoneDigits(
+                              onlyPhoneDigits(e.clipboardData.getData("text")),
+                            );
+                          }}
+                          type="text"
+                          inputMode="numeric"
+                          pattern="[0-9]*"
+                          maxLength={10}
+                          placeholder="10-digit number"
+                          className="w-full bg-transparent px-4 py-3.5 text-[15px] text-ink outline-none placeholder:text-ink-soft/70"
+                          autoComplete="tel-national"
+                        />
+                      </div>
+                    </label>
 
-                <label className="block space-y-1.5">
-                  <span className="text-[12px] font-medium tracking-wide text-ink-soft">Password</span>
-                  <input
-                    name="password"
-                    type="password"
-                    required
-                    minLength={6}
-                    placeholder="Minimum 6 characters"
-                    className={field}
-                    autoComplete="current-password"
-                  />
-                </label>
-                <button
-                  type="submit"
-                  className="mt-2 flex w-full items-center justify-center rounded-lg bg-forest px-4 py-3.5 text-[13px] font-semibold tracking-[0.14em] text-white uppercase transition hover:bg-forest-deep"
-                >
-                  Sign in
-                </button>
-                {error ? <p className="text-sm leading-relaxed text-sale">{error}</p> : null}
-              </form>
+                    <label className="block space-y-1.5">
+                      <span className="text-[12px] font-medium tracking-wide text-ink-soft">
+                        Email{" "}
+                        <span className="font-normal opacity-70">
+                          (use this instead of mobile, if you prefer)
+                        </span>
+                      </span>
+                      <input
+                        name="email"
+                        type="email"
+                        placeholder="you@example.com"
+                        className={field}
+                        autoComplete="email"
+                      />
+                    </label>
+
+                    <label className="block space-y-1.5">
+                      <span className="text-[12px] font-medium tracking-wide text-ink-soft">
+                        Password
+                      </span>
+                      <input
+                        name="password"
+                        type="password"
+                        required
+                        minLength={6}
+                        placeholder="Minimum 6 characters"
+                        className={field}
+                        autoComplete="current-password"
+                      />
+                    </label>
+                    <button
+                      type="submit"
+                      className="mt-2 flex w-full items-center justify-center rounded-lg bg-forest px-4 py-3.5 text-[13px] font-semibold tracking-[0.14em] text-white uppercase transition hover:bg-forest-deep"
+                    >
+                      Sign in
+                    </button>
+                    {error ? (
+                      <p className="text-sm leading-relaxed text-sale">
+                        {error}
+                      </p>
+                    ) : null}
+                  </form>
+                )}
+              </>
             )}
+
+            <p className="mt-8 text-center text-[14px] text-ink-soft">
+              {tab === "signup"
+                ? "Already have an account?"
+                : "New to Abhimantrit?"}{" "}
+              <button
+                type="button"
+                onClick={() =>
+                  switchTab(tab === "signup" ? "signin" : "signup")
+                }
+                className="font-semibold text-forest underline underline-offset-4 hover:text-forest-deep"
+              >
+                {tab === "signup" ? "Sign in" : "Sign up"}
+              </button>
+            </p>
           </div>
         </div>
       </div>

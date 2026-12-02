@@ -406,6 +406,89 @@ a {
   background: var(--sale);
 }
 
+/* Folded ribbon "flag" for discount — hooks over the top-left edge of the photo */
+.product-card__flag {
+  position: absolute;
+  top: 0;
+  left: 0.85rem;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.28));
+}
+
+/* top cap: the strip that wraps over the card edge (slanted on the outer side) */
+.product-card__flag::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -0.45rem;
+  right: 0;
+  height: 0.42rem;
+  background: #b3151c;
+  clip-path: polygon(0.45rem 0, 100% 0, 100% 100%, 0 100%);
+  z-index: 1;
+}
+
+/* fold: darker triangle tucked under the cap, giving the 3D wrap-around look */
+.product-card__flag::after {
+  content: "";
+  position: absolute;
+  top: 0.42rem;
+  left: -0.45rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  background: #7d0e13;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+.product-card__flag + .product-card__badges {
+  left: 4.4rem;
+}
+
+.product-card__flag-ribbon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  width: 2.9rem;
+  padding: 0.7rem 0 1.05rem;
+  background: linear-gradient(180deg, #f43b3b 0%, #d81e26 100%);
+  color: #fff;
+  text-align: center;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 0.6rem), 0 100%);
+}
+
+.product-card__flag-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 2.2rem;
+  padding: 0.18rem 0 0.14rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  border-radius: 3px;
+  line-height: 1;
+}
+
+.product-card__flag-pct {
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.product-card__flag-off {
+  margin-top: 0.08rem;
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.product-card__flag-sale {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1;
+}
+
 .product-card__body {
   display: flex;
   flex: 1 1 auto;

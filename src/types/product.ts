@@ -267,13 +267,22 @@ export type CatalogResponse = {
   message?: string;
 };
 
-export type MenuLink = { label: string; href: string; badge?: string };
-export type MenuColumn = { title: string; links: MenuLink[] };
+export type MenuLink = {
+  label: string;
+  href: string;
+  badge?: string;
+  /** "subheading" renders as a bold collection link inside a column */
+  kind?: "subheading";
+};
+/** `title` may be empty (links only); `href` makes the title a link to a collection page. */
+export type MenuColumn = { title: string; href?: string; links: MenuLink[] };
 export type MenuItem = {
   id: string;
   label: string;
   href: string;
   columns?: MenuColumn[];
+  /** "mega" = wide multi-category panel (Shop All) */
+  layout?: "mega";
 };
 
 export type StoreMenu = {

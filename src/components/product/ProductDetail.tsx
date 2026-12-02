@@ -4,10 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { StoreProduct } from "@/types/product";
-import { PriceBlock } from "@/components/product/PriceBlock";
-import { productHref, productUrlKey, resolveImageUrl } from "@/lib/format";
+import { discountPercent, productHref, productUrlKey, resolveImageUrl } from "@/lib/format";
 import { useCartStore } from "@/lib/cart-store";
-import { requireCheckoutLogin } from "@/lib/requireCheckoutLogin";
 import { ProductCarousel } from "@/components/home/ProductCarousel";
 import { WishlistButton } from "@/components/product/WishlistButton";
 import { ProductReviews } from "@/components/product/ProductReviews";
@@ -20,10 +18,16 @@ import { stripHtml } from "@/lib/richText";
 import { formatINR } from "@/lib/format";
 
 const TRUST = [
-  { label: "Lab certified", hint: "Authenticity checked" },
-  { label: "Secure checkout", hint: "Encrypted payments" },
-  { label: "Pan-India delivery", hint: "Careful packaging" },
+  { label: "Lab certified", hint: "Authenticity checked", color: "text-[#067d62]", accent: "border-l-[#067d62]" },
+  { label: "Secure checkout", hint: "Encrypted payments", color: "text-[#0a6bc2]", accent: "border-l-[#0a6bc2]" },
+  { label: "Pan-India delivery", hint: "Careful packaging", color: "text-[#c7511f]", accent: "border-l-[#c7511f]" },
 ];
+
+/** Compact Amazon-style action buttons (price stays the main attraction). */
+const BTN_BASE =
+  "inline-flex h-9 items-center justify-center rounded-full px-4 text-xs font-semibold shadow-sm transition disabled:cursor-not-allowed disabled:opacity-50";
+const BTN_CART = `${BTN_BASE} bg-[#ffd814] text-[#0f1111] hover:bg-[#f7ca00]`;
+const BTN_BUY = `${BTN_BASE} bg-[#ffa41c] text-[#0f1111] hover:bg-[#fa8900]`;
 
 export function ProductDetail({
   product,
@@ -78,6 +82,8 @@ export function ProductDetail({
   const mrp = selected?.mrp ?? product.effectiveMrp ?? product.mrp;
   const stock = selected?.quantity ?? product.effectiveStock ?? product.totalStock ?? product.quantity;
   const discount = product.effectiveDiscountPercent ?? product.discountPercent;
+  const off = discount && discount > 0 ? discount : discountPercent(mrp, sale);
+  const savings = mrp > sale ? mrp - sale : 0;
   const outOfStock = stock <= 0;
 
   function addToCart(goCheckout = false) {
@@ -87,10 +93,6 @@ export function ProductDetail({
     }
     if (outOfStock) {
       setMsg("This item is out of stock");
-      return;
-    }
-    if (goCheckout && !requireCheckoutLogin("/checkout")) {
-      setMsg("Please sign in to continue to checkout");
       return;
     }
     if (inCart) {
@@ -121,13 +123,13 @@ export function ProductDetail({
     <>
       {inCart ? (
         <div
-          className="btn btn-primary flex h-10 min-w-[148px] items-center justify-between gap-1 px-2"
+          className="flex h-9 min-w-[120px] items-center justify-between gap-1 rounded-full bg-[#ffd814] px-1.5 text-[#0f1111] shadow-sm"
           role="group"
           aria-label="Cart quantity"
         >
           <button
             type="button"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-base leading-none transition hover:bg-white/15"
+            className="flex h-7 w-7 items-center justify-center rounded-full text-base leading-none transition hover:bg-black/10"
             aria-label="Decrease quantity"
             onClick={() => updateQty(product._id, selected?._id || null, cartQty - 1)}
           >
@@ -138,7 +140,7 @@ export function ProductDetail({
           </span>
           <button
             type="button"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-base leading-none transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-7 w-7 items-center justify-center rounded-full text-base leading-none transition hover:bg-black/10 disabled:cursor-not-allowed disabled:opacity-40"
             aria-label="Increase quantity"
             disabled={cartQty >= (cartLine?.maxQty ?? stock ?? 99)}
             onClick={() => updateQty(product._id, selected?._id || null, cartQty + 1)}
@@ -151,7 +153,7 @@ export function ProductDetail({
           type="button"
           disabled={outOfStock}
           onClick={() => addToCart(false)}
-          className="btn btn-primary h-10 min-w-[140px] px-5 text-xs disabled:opacity-50"
+          className={cn(BTN_CART, "min-w-[120px]")}
         >
           Add to Cart
         </button>
@@ -160,7 +162,7 @@ export function ProductDetail({
         type="button"
         disabled={outOfStock}
         onClick={() => addToCart(true)}
-        className="btn btn-ghost h-10 px-5 text-xs disabled:opacity-50"
+        className={cn(BTN_BUY, "min-w-[100px]")}
       >
         {inCart ? "Checkout" : "Buy Now"}
       </button>
@@ -225,17 +227,17 @@ export function ProductDetail({
           <div className="flex min-w-0 w-full flex-col">
             <div className="flex flex-wrap gap-1.5">
               {product.isBestSeller ? (
-                <span className="rounded-full bg-forest px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-white">
+                <span className="rounded-md bg-[#e47911] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-white">
                   Bestseller
                 </span>
               ) : null}
               {product.isFeatured ? (
-                <span className="rounded-full bg-[#f3efe6] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-gold">
+                <span className="rounded-md bg-[#fff4d6] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[#b45f06]">
                   Featured
                 </span>
               ) : null}
               {product.isNewArrival ? (
-                <span className="rounded-full bg-mist px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-ink">
+                <span className="rounded-md bg-[#e3f2fd] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[#0a6bc2]">
                   New
                 </span>
               ) : null}
@@ -259,8 +261,27 @@ export function ProductDetail({
               </p>
             ) : null}
 
-            <div className="mt-2.5 border-y border-[var(--border)] py-2">
-              <PriceBlock mrp={mrp} salePrice={sale} discount={discount} size="md" />
+            <div className="mt-2.5 border-y border-[var(--border)] py-3">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="text-3xl font-semibold leading-none tracking-tight text-ink md:text-[2.5rem]">
+                  {formatINR(sale)}
+                </span>
+                {off > 0 ? (
+                  <span className="text-xl font-medium leading-none text-[#cc0c39] md:text-2xl">
+                    -{off}%
+                  </span>
+                ) : null}
+              </div>
+              {mrp > sale ? (
+                <p className="mt-1.5 text-sm text-ink-soft">
+                  M.R.P.: <span className="line-through">{formatINR(mrp)}</span>
+                </p>
+              ) : null}
+              {savings > 0 ? (
+                <p className="mt-0.5 text-sm font-semibold text-[#067d62]">
+                  You save {formatINR(savings)} ({off}%)
+                </p>
+              ) : null}
               <p className="mt-1 text-[11px] text-ink-soft">Inclusive of all taxes · Secure checkout</p>
             </div>
 
@@ -291,12 +312,18 @@ export function ProductDetail({
 
             <p
               className={cn(
-                "mt-2.5 inline-flex items-center gap-2 rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                outOfStock ? "bg-sale/10 text-sale" : "bg-forest/10 text-forest",
+                "mt-2.5 text-lg font-semibold",
+                outOfStock ? "text-[#cc0c39]" : stock <= 5 ? "text-[#c7511f]" : "text-[#007600]",
               )}
             >
-              <span className={cn("h-1.5 w-1.5 rounded-full", outOfStock ? "bg-sale" : "bg-forest")} />
-              {outOfStock ? "Out of stock" : stock <= 5 ? `Only ${stock} left` : "In stock · Ready to ship"}
+              {outOfStock
+                ? "Currently unavailable"
+                : stock <= 5
+                  ? `Only ${stock} left in stock - order soon`
+                  : "In stock"}
+              {!outOfStock && stock > 5 ? (
+                <span className="ml-2 text-xs font-medium text-ink-soft">Ready to ship</span>
+              ) : null}
             </p>
 
             <div className="mt-2.5 hidden flex-wrap items-center gap-2 lg:flex">{atcControls}</div>
@@ -315,9 +342,12 @@ export function ProductDetail({
               {TRUST.map((t) => (
                 <div
                   key={t.label}
-                  className="min-w-[9.5rem] flex-1 rounded-xl border border-[var(--border)] bg-[#faf8f5] px-2.5 py-2 sm:min-w-[10.5rem]"
+                  className={cn(
+                    "min-w-[9.5rem] flex-1 rounded-xl border border-l-4 border-[var(--border)] bg-[#faf8f5] px-2.5 py-2 sm:min-w-[10.5rem]",
+                    t.accent,
+                  )}
                 >
-                  <p className="text-[11px] font-semibold text-ink md:text-xs">{t.label}</p>
+                  <p className={cn("text-[11px] font-bold md:text-xs", t.color)}>{t.label}</p>
                   <p className="mt-0.5 text-[10px] text-ink-soft">{t.hint}</p>
                 </div>
               ))}
@@ -402,18 +432,24 @@ export function ProductDetail({
             />
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-ink">{product.title}</p>
-              <p className="text-sm font-bold text-[var(--sale)]">{formatINR(sale)}</p>
+              <p className="flex items-baseline gap-2">
+                <span className="text-xl font-bold leading-tight text-ink">{formatINR(sale)}</span>
+                {off > 0 ? <span className="text-sm font-semibold text-[#cc0c39]">-{off}%</span> : null}
+              </p>
             </div>
           </div>
           <div className="min-w-0 flex-1 sm:hidden">
             <p className="truncate text-[11px] text-ink-soft">{product.title}</p>
-            <p className="text-sm font-bold text-[var(--sale)]">{formatINR(sale)}</p>
+            <p className="flex items-baseline gap-1.5">
+              <span className="text-xl font-bold leading-tight text-ink">{formatINR(sale)}</span>
+              {off > 0 ? <span className="text-xs font-semibold text-[#cc0c39]">-{off}%</span> : null}
+            </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {inCart ? (
               <button
                 type="button"
-                className="btn btn-primary h-10 px-4 text-xs sm:min-w-[9rem] sm:px-5"
+                className={cn(BTN_CART, "sm:min-w-[7.5rem]")}
                 onClick={() => useCartStore.getState().openDrawer()}
               >
                 View cart
@@ -423,7 +459,7 @@ export function ProductDetail({
                 type="button"
                 disabled={outOfStock}
                 onClick={() => addToCart(false)}
-                className="btn btn-primary h-10 px-4 text-xs disabled:opacity-50 sm:min-w-[9rem] sm:px-5"
+                className={cn(BTN_CART, "sm:min-w-[7.5rem]")}
               >
                 Add to Cart
               </button>
@@ -432,7 +468,7 @@ export function ProductDetail({
               type="button"
               disabled={outOfStock}
               onClick={() => addToCart(true)}
-              className="btn btn-ghost h-10 px-3 text-xs disabled:opacity-50 sm:px-5"
+              className={cn(BTN_BUY, "sm:min-w-[6.5rem]")}
             >
               Buy Now
             </button>

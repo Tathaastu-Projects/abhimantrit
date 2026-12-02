@@ -185,6 +185,17 @@ export function ProductCard({
             }}
           />
         </Link>
+        {discount && discount > 0 ? (
+          <div className="product-card__flag" aria-label={`${discount}% off`}>
+            <div className="product-card__flag-ribbon">
+              <span className="product-card__flag-box">
+                <span className="product-card__flag-pct">{discount}%</span>
+                <span className="product-card__flag-off">OFF</span>
+              </span>
+              <span className="product-card__flag-sale">SALE</span>
+            </div>
+          </div>
+        ) : null}
         <div className="product-card__badges">
           {product.isBestSeller ? (
             <span className="product-card__badge product-card__badge--dark">Best seller</span>
@@ -194,9 +205,6 @@ export function ProductCard({
           ) : null}
           {!product.isBestSeller && !product.isFeatured && product.isNewArrival ? (
             <span className="product-card__badge product-card__badge--dark">New</span>
-          ) : null}
-          {discount && discount > 0 ? (
-            <span className="product-card__badge product-card__badge--sale">-{discount}%</span>
           ) : null}
         </div>
         {details.length ? (

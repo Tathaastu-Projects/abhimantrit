@@ -547,10 +547,11 @@ export type StoreOrderResult = {
 
 export async function createStoreOrder(
   payload: {
-    customer: { name: string; email: string; phone: string };
+    customer: { name: string; email?: string; phone: string };
     shippingAddress: {
       line1: string;
       line2?: string;
+      landmark?: string;
       city: string;
       state: string;
       pincode: string;

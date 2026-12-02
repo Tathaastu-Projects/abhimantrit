@@ -31,18 +31,10 @@ function toCategorySlide(b: StoreBanner, defaultTitle = ""): HeroSlide | null {
 }
 
 /**
- * Collection / category banner — picture + text side by side (half / half).
+ * Collection / category banner — full-width image only.
  * Multiple admin banners still use the home-style carousel.
  */
-export function CategoryBanner({
-  title,
-  subtitle,
-  categoryKey,
-  eyebrow = "Collection",
-  ctaHref = "#catalog",
-  ctaLabel = "Shop now",
-  banners,
-}: Props) {
+export function CategoryBanner({ title, categoryKey, banners }: Props) {
   const matching = (banners || []).filter(
     (b) =>
       b.isActive !== false &&
@@ -62,54 +54,26 @@ export function CategoryBanner({
     );
   }
 
+  // Image-only banner: the picture itself carries the message (no text / button beside it).
   const slide = slides[0];
   const imageSrc = slide?.src || getCategoryBannerSrc(categoryKey);
-  const line1 = slide?.title?.[0]?.trim() || title;
-  const line2 = slide?.title?.[1]?.trim() || "";
-  const body = slide?.subtitle?.trim() || subtitle || "";
-  const href = slide?.href || ctaHref;
-  const cta = slide?.cta?.trim() || ctaLabel;
+  const adminHref = slide?.href && !slide.href.startsWith("#") ? slide.href : "";
+
+  const image = (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={imageSrc}
+      alt={slide?.alt || title}
+      className="block h-auto w-full"
+      fetchPriority="high"
+    />
+  );
 
   return (
     <section className="w-full border-b border-black/[0.04] bg-[#f7f3ec]">
-      <div className="mx-auto grid w-full max-w-[1500px] items-stretch md:grid-cols-2">
-        <div className="relative min-h-[220px] overflow-hidden bg-[#efe6d8] sm:min-h-[280px] md:min-h-[340px]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={imageSrc}
-            alt={slide?.alt || title}
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        </div>
-
-        <div className="flex flex-col justify-center px-6 py-8 sm:px-10 sm:py-10 md:px-12 md:py-12 lg:px-16">
-          {eyebrow ? (
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-forest">
-              {eyebrow}
-            </p>
-          ) : null}
-          <h1 className="mt-2 font-display text-[1.75rem] leading-tight tracking-tight text-ink sm:text-[2.1rem] md:text-[2.35rem]">
-            {line1}
-            {line2 ? (
-              <>
-                <br />
-                <span className="text-forest">{line2}</span>
-              </>
-            ) : null}
-          </h1>
-          {body ? (
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-soft md:text-[15px]">
-              {body}
-            </p>
-          ) : null}
-          {cta ? (
-            <div className="mt-5">
-              <Link href={href} className="btn btn-primary inline-flex px-5 py-2.5 text-xs">
-                {cta}
-              </Link>
-            </div>
-          ) : null}
-        </div>
+      <h1 className="sr-only">{title}</h1>
+      <div className="mx-auto w-full max-w-[1920px]">
+        {adminHref ? <Link href={adminHref}>{image}</Link> : image}
       </div>
     </section>
   );

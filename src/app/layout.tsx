@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { WhatsAppFab } from "@/components/layout/WhatsAppFab";
 import { CartSync } from "@/components/cart/CartSync";
+import { ScrollToTopOnNavigate } from "@/components/layout/ScrollToTopOnNavigate";
 import { MiniCartDrawer } from "@/components/cart/MiniCartDrawer";
 import { ApplyVideoSpeed } from "@/components/layout/ApplyVideoSpeed";
 import { HomeKeepAlive } from "@/components/home/HomeKeepAlive";
@@ -41,7 +42,7 @@ export default async function RootLayout({
   const [meta, menu] = await Promise.all([getStoreMeta(), getStoreMenu()]);
 
   return (
-    <html lang="en" className="h-full">
+    <html lang="en" className="h-full" data-scroll-behavior="smooth">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -67,6 +68,7 @@ export default async function RootLayout({
           headerBar={meta?.headerBar}
         />
         <CartSync />
+        <ScrollToTopOnNavigate />
         <MiniCartDrawer />
         <ApplyVideoSpeed rate={Number(meta?.videoSpeed?.rate) || 1} />
         <main>

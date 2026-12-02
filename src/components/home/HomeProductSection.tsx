@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { StoreProduct } from "@/types/product";
 import { ProductCard } from "@/components/product/ProductCard";
 import { CardScroller } from "@/components/home/CardScroller";
@@ -6,15 +5,13 @@ import { CardScroller } from "@/components/home/CardScroller";
 type Props = {
   title?: string;
   products: StoreProduct[];
-  href?: string;
   limit?: number;
 };
 
-/** Home Bestsellers — 5 visible, scroll for up to 10, with nav + Explore more */
+/** Home Bestsellers — 5 visible, scroll for up to 10, with nav */
 export function HomeProductSection({
   title = "Bestsellers",
   products,
-  href = "/collections/bestsellers",
   limit = 10,
 }: Props) {
   const list = products.slice(0, limit);
@@ -59,12 +56,6 @@ export function HomeProductSection({
             ))}
           </div>
         )}
-
-        <div className="mt-5 flex justify-center md:mt-6">
-          <Link href={href} className="btn btn-primary min-w-[180px] px-10">
-            Explore more
-          </Link>
-        </div>
       </div>
     </section>
   );

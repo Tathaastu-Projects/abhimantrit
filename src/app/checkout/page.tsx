@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCartStore } from "@/lib/cart-store";
@@ -15,6 +14,7 @@ import { stashPurchaseValue } from "@/lib/analytics";
 import { BUSINESS } from "@/lib/business";
 import { formatINR } from "@/lib/format";
 import { checkoutLoginHref } from "@/lib/requireCheckoutLogin";
+import Link from "next/link";
 import type { CouponValidation } from "@/types/product";
 
 const COD_MAX = BUSINESS.codMaxAmount;
@@ -56,11 +56,6 @@ export default function CheckoutPage() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!mounted || !authReady) return;
-    if (token && customer) return;
-    window.location.replace(checkoutLoginHref("/checkout"));
-  }, [mounted, authReady, token, customer]);
 
   const subtotal = mounted ? subtotalFn() : 0;
   const discount = coupon?.discount || 0;
@@ -81,17 +76,6 @@ export default function CheckoutPage() {
     );
   }
 
-  if (!token || !customer) {
-    return (
-      <div className="container-pad py-20 text-center">
-        <h1 className="font-display text-4xl">Sign in required</h1>
-        <p className="mt-3 text-ink-soft">Please sign in before checkout.</p>
-        <Link href={checkoutLoginHref("/checkout")} className="btn btn-primary mt-8">
-          Sign in to continue
-        </Link>
-      </div>
-    );
-  }
 
   if (!items.length) {
     return (
@@ -142,24 +126,30 @@ export default function CheckoutPage() {
       if (phoneDigits.length !== 10) {
         throw new Error("Enter a valid 10-digit mobile number");
       }
-      const email = String(fd.get("email") || customer?.email || "").trim().toLowerCase();
-      if (!email || !email.includes("@")) {
-        throw new Error("Enter a valid email address");
+      // Email is optional (guest checkout); validate only when something is entered
+      const email = String(fd.get("email") || "").trim().toLowerCase();
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        throw new Error("Enter a valid email address or leave it empty");
+      }
+      const pincode = String(fd.get("pincode") || "").replace(/\D/g, "");
+      if (pincode.length !== 6) {
+        throw new Error("Enter a valid 6-digit pincode");
       }
 
       const res = await createStoreOrder(
         {
           customer: {
-            name: String(fd.get("name") || customer?.name || ""),
-            email,
+            name: String(fd.get("name") || customer?.name || "").trim(),
+            ...(email ? { email } : {}),
             phone: phoneDigits,
           },
           shippingAddress: {
-            line1: String(fd.get("line1") || ""),
-            line2: String(fd.get("line2") || ""),
-            city: String(fd.get("city") || ""),
-            state: String(fd.get("state") || ""),
-            pincode: String(fd.get("pincode") || ""),
+            line1: String(fd.get("line1") || "").trim(),
+            line2: String(fd.get("line2") || "").trim(),
+            landmark: String(fd.get("landmark") || "").trim(),
+            city: String(fd.get("city") || "").trim(),
+            state: String(fd.get("state") || "").trim(),
+            pincode,
             country: "India",
           },
           items: items.map((i) => ({
@@ -172,7 +162,8 @@ export default function CheckoutPage() {
           ...(coupon?.code ? { couponCode: coupon.code } : {}),
           notes: String(fd.get("notes") || ""),
         },
-        { token },
+        // Guests have no token — the backend accepts the order without a signed-in customer
+        token ? { token } : undefined,
       );
 
       const order = res.data;
@@ -224,6 +215,17 @@ export default function CheckoutPage() {
         COD available up to {formatINR(COD_MAX)}. Above that, please pay online (Easebuzz). Coupon
         code is optional.
       </p>
+      {!token || !customer ? (
+        <p className="mt-3 inline-flex flex-wrap items-center gap-x-2 rounded-xl border border-[#e8d9b0] bg-[#fff8e8] px-4 py-2.5 text-sm text-ink">
+          You’re checking out as a guest. No account needed.
+          <Link
+            href={checkoutLoginHref("/checkout")}
+            className="font-semibold text-forest underline underline-offset-4"
+          >
+            Already have an account? Sign in
+          </Link>
+        </p>
+      ) : null}
 
       <form onSubmit={onSubmit} className="mt-8 grid gap-10 lg:grid-cols-[1.3fr_0.7fr]">
         <div className="space-y-6">
@@ -240,16 +242,27 @@ export default function CheckoutPage() {
               <input
                 name="phone"
                 required
-                defaultValue={customer?.phone || ""}
-                placeholder="Phone"
+                type="tel"
+                inputMode="numeric"
+                pattern="[0-9]{10}"
+                maxLength={10}
+                title="10-digit mobile number"
+                defaultValue={String(customer?.phone || "").replace(/\D/g, "").slice(-10)}
+                onInput={(e) => {
+                  e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "").slice(0, 10);
+                }}
+                placeholder="Mobile number (10 digits)"
+                autoComplete="tel-national"
                 className={fieldClass}
               />
               <input
                 name="email"
                 type="email"
-                required
-                defaultValue={customer?.email || ""}
-                placeholder="Email"
+                defaultValue={
+                  /@users\.abhimantrit\.local$/i.test(customer?.email || "") ? "" : customer?.email || ""
+                }
+                placeholder="Email (optional)"
+                autoComplete="email"
                 className={`${fieldClass} md:col-span-2`}
               />
             </div>
@@ -258,11 +271,41 @@ export default function CheckoutPage() {
           <section className="rounded-3xl border border-[var(--border)] bg-white/50 p-6">
             <h2 className="font-display text-2xl">Shipping address</h2>
             <div className="mt-4 grid gap-3 md:grid-cols-2">
-              <input name="line1" required placeholder="Address line 1" className={`${fieldClass} md:col-span-2`} />
-              <input name="line2" placeholder="Address line 2" className={`${fieldClass} md:col-span-2`} />
-              <input name="city" required placeholder="City" className={fieldClass} />
-              <input name="state" required placeholder="State" className={fieldClass} />
-              <input name="pincode" required placeholder="Pincode" className={`${fieldClass} md:col-span-2`} />
+              <input
+                name="line1"
+                required
+                placeholder="House / flat no., building, street"
+                autoComplete="address-line1"
+                className={`${fieldClass} md:col-span-2`}
+              />
+              <input
+                name="line2"
+                placeholder="Area, colony (optional)"
+                autoComplete="address-line2"
+                className={`${fieldClass} md:col-span-2`}
+              />
+              <input
+                name="landmark"
+                placeholder="Landmark (optional)"
+                className={`${fieldClass} md:col-span-2`}
+              />
+              <input
+                name="pincode"
+                required
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                title="6-digit pincode"
+                onInput={(e) => {
+                  e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "").slice(0, 6);
+                }}
+                placeholder="Pincode (6 digits)"
+                autoComplete="postal-code"
+                className={fieldClass}
+              />
+              <input name="city" required placeholder="City" autoComplete="address-level2" className={fieldClass} />
+              <input name="state" required placeholder="State" autoComplete="address-level1" className={`${fieldClass} md:col-span-2`} />
               <textarea name="notes" placeholder="Order notes (optional)" className={`${fieldClass} md:col-span-2`} rows={3} />
             </div>
           </section>

@@ -179,12 +179,12 @@ export function PhoneOtpAuth({ mode, nextPath, onSuccess, onSwitchMode }: Props)
       // Registered-number check BEFORE spending an SMS
       const registered = await checkPhoneRegistered(e164);
       if (isRegister && registered) {
-        setError("This mobile number is already registered. Please sign in instead.");
+        setError("An account with this mobile number already exists. Please sign in instead.");
         setSwitchHint("login");
         return;
       }
       if (!isRegister && !registered) {
-        setError("No account found for this mobile number. Please register first.");
+        setError("No account found for this mobile number. Please sign up first.");
         setSwitchHint("register");
         return;
       }
@@ -333,12 +333,12 @@ export function PhoneOtpAuth({ mode, nextPath, onSuccess, onSwitchMode }: Props)
           ) : null}
 
           <div>
-            <p className={`mb-2 ${label}`}>Complete reCAPTCHA</p>
+            <p className={`mb-2 ${label}`}>Please confirm you’re not a robot</p>
             <div ref={captchaHostRef} className="min-h-[78px]" />
           </div>
 
           <button type="submit" disabled={loading} className={primaryBtn}>
-            {loading ? "Please wait…" : isRegister ? "Register & send OTP" : "Send OTP"}
+            {loading ? "Please wait…" : isRegister ? "Sign up & send OTP" : "Send OTP"}
           </button>
         </form>
       ) : (
@@ -362,7 +362,7 @@ export function PhoneOtpAuth({ mode, nextPath, onSuccess, onSwitchMode }: Props)
           </label>
 
           <button type="submit" disabled={loading} className={primaryBtn}>
-            {loading ? "Verifying…" : isRegister ? "Verify & complete registration" : "Verify & sign in"}
+            {loading ? "Verifying…" : isRegister ? "Verify & create account" : "Verify & sign in"}
           </button>
           <button
             type="button"
@@ -388,7 +388,7 @@ export function PhoneOtpAuth({ mode, nextPath, onSuccess, onSwitchMode }: Props)
           onClick={() => onSwitchMode(switchHint)}
           className="w-full text-center text-[13px] font-semibold tracking-wide text-forest underline underline-offset-4"
         >
-          {switchHint === "login" ? "Go to Sign in" : "Go to Register"}
+          {switchHint === "login" ? "Go to Sign in" : "Go to Sign up"}
         </button>
       ) : null}
     </div>

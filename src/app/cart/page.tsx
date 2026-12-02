@@ -5,8 +5,6 @@ import { useEffect, useState } from "react";
 import { trackBeginCheckout } from "@/lib/analytics";
 import { useCartStore } from "@/lib/cart-store";
 import { formatINR } from "@/lib/format";
-import { requireCheckoutLogin } from "@/lib/requireCheckoutLogin";
-
 export default function CartPage() {
   const items = useCartStore((s) => s.items);
   const updateQty = useCartStore((s) => s.updateQty);
@@ -37,7 +35,6 @@ export default function CartPage() {
   }
 
   function goCheckout() {
-    if (!requireCheckoutLogin("/checkout")) return;
     const value = subtotal();
     trackBeginCheckout({
       value,
