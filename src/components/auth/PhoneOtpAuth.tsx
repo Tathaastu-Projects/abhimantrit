@@ -7,27 +7,36 @@ import {
   type ConfirmationResult,
 } from "firebase/auth";
 import { getFirebaseAuth, isFirebaseConfigured, toE164Phone } from "@/lib/firebase";
-import { loginWithFirebase } from "@/lib/api";
+import { checkPhoneRegistered, loginWithFirebase } from "@/lib/api";
 import { useAuthStore } from "@/lib/auth-store";
 import type { StoreCustomer } from "@/types/product";
 
 const field =
   "w-full rounded-lg border border-forest/20 bg-[#fffdf8] px-4 py-3.5 text-[15px] text-ink outline-none transition placeholder:text-ink-soft/70 focus:border-forest/45 focus:bg-white";
+const label = "text-[12px] font-medium tracking-wide text-ink-soft";
+const primaryBtn =
+  "flex w-full items-center justify-center rounded-lg bg-forest px-4 py-3.5 text-[13px] font-semibold tracking-[0.14em] text-white uppercase transition hover:bg-forest-deep disabled:opacity-60";
 
 type Props = {
+  /** "register": fields -> Send OTP -> verify -> account created. "login": existing users only. */
+  mode: "login" | "register";
   nextPath?: string;
   onSuccess?: (customer: StoreCustomer) => void;
+  onSwitchMode?: (mode: "login" | "register") => void;
 };
 
-function friendlyFirebaseError(err: unknown) {
-  const raw = err instanceof Error ? err.message : String(err || "Could not send OTP");
+function friendlyError(err: unknown) {
+  const raw = err instanceof Error ? err.message : String(err || "Something went wrong");
   const codeMatch = raw.match(/\((auth\/[a-z0-9-]+)\)/i);
   const code = codeMatch?.[1]?.toLowerCase() || "";
 
+  if (code === "auth/invalid-verification-code" || code === "auth/code-expired") {
+    return "Wrong or expired OTP. Please check the code or request a new OTP.";
+  }
   if (code === "auth/invalid-app-credential" || /invalid-app-credential|INVALID_APP_CREDENTIAL/i.test(raw)) {
     return (
       "Web phone OTP fails on localhost (Firebase blocks real SMS from localhost). " +
-      "For real SMS, use the live domain with abhimantritstore.com in Authorized domains."
+      "Test on the live domain, or use a Firebase test phone number."
     );
   }
   if (code === "auth/operation-not-allowed") {
@@ -51,9 +60,10 @@ function friendlyFirebaseError(err: unknown) {
   return raw.replace(/^Firebase:\s*/i, "");
 }
 
-export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
+export function PhoneOtpAuth({ mode, nextPath, onSuccess, onSwitchMode }: Props) {
+  const isRegister = mode === "register";
   const setSession = useAuthStore((s) => s.setSession);
-  const [step, setStep] = useState<"phone" | "otp">("phone");
+  const [step, setStep] = useState<"details" | "otp">("details");
   const [phone, setPhone] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -62,6 +72,7 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
+  const [switchHint, setSwitchHint] = useState<"login" | "register" | null>(null);
   const confirmationRef = useRef<ConfirmationResult | null>(null);
   const verifierRef = useRef<RecaptchaVerifier | null>(null);
   const captchaHostRef = useRef<HTMLDivElement | null>(null);
@@ -113,7 +124,7 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
         /* solved */
       },
       "expired-callback": () => {
-        setError("reCAPTCHA expired. Solve it again, then tap Send OTP.");
+        setError("reCAPTCHA expired. Solve it again, then tap the button.");
       },
     });
     widgetIdRef.current = await verifier.render();
@@ -122,13 +133,13 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
   }
 
   useEffect(() => {
-    if (step !== "phone" || !isFirebaseConfigured()) return;
+    if (step !== "details" || !isFirebaseConfigured()) return;
     let cancelled = false;
     (async () => {
       try {
         if (!verifierRef.current) await createVerifier();
       } catch (err) {
-        if (!cancelled) setError(friendlyFirebaseError(err));
+        if (!cancelled) setError(friendlyError(err));
       }
     })();
     return () => {
@@ -141,13 +152,43 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
     e.preventDefault();
     setError("");
     setInfo("");
+    setSwitchHint(null);
+
     const e164 = toE164Phone(phone);
-    if (!e164) {
-      setError("Enter a valid 10-digit Indian mobile number");
+    if (!e164 || phone.length !== 10) {
+      setError("Enter a valid 10-digit mobile number");
       return;
     }
+    if (isRegister) {
+      if (!name.trim()) {
+        setError("Enter your full name");
+        return;
+      }
+      if (password.length < 6) {
+        setError("Password must be at least 6 characters");
+        return;
+      }
+      if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+        setError("Enter a valid email or leave it blank");
+        return;
+      }
+    }
+
     setLoading(true);
     try {
+      // Registered-number check BEFORE spending an SMS
+      const registered = await checkPhoneRegistered(e164);
+      if (isRegister && registered) {
+        setError("This mobile number is already registered. Please sign in instead.");
+        setSwitchHint("login");
+        return;
+      }
+      if (!isRegister && !registered) {
+        setError("No account found for this mobile number. Please register first.");
+        setSwitchHint("register");
+        return;
+      }
+
       const auth = getFirebaseAuth();
       const verifier = verifierRef.current || (await createVerifier());
       const confirmation = await signInWithPhoneNumber(auth, e164, verifier);
@@ -157,7 +198,7 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
       clearVerifier();
     } catch (err) {
       clearVerifier();
-      setError(friendlyFirebaseError(err));
+      setError(friendlyError(err));
       try {
         await createVerifier();
       } catch {
@@ -173,7 +214,7 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
     setError("");
     if (!confirmationRef.current) {
       setError("Please request OTP again");
-      setStep("phone");
+      setStep("details");
       return;
     }
     const code = otp.replace(/\D/g, "");
@@ -185,12 +226,17 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
     try {
       const cred = await confirmationRef.current.confirm(code);
       const idToken = await cred.user.getIdToken();
-      const res = await loginWithFirebase({
-        idToken,
-        name: name.trim() || undefined,
-        email: email.trim() || undefined,
-        password: password || undefined,
-      });
+      const res = await loginWithFirebase(
+        isRegister
+          ? {
+              idToken,
+              mode: "register",
+              name: name.trim(),
+              email: email.trim() || undefined,
+              password,
+            }
+          : { idToken, mode: "login" },
+      );
       clearVerifier();
       setSession(res.data.token, res.data.customer);
       onSuccess?.(res.data.customer);
@@ -198,7 +244,7 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
         window.location.replace(nextPath);
       }
     } catch (err) {
-      setError(friendlyFirebaseError(err));
+      setError(friendlyError(err));
     } finally {
       setLoading(false);
     }
@@ -214,25 +260,24 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
 
   return (
     <div className="space-y-4">
-      {step === "phone" ? (
+      {step === "details" ? (
         <form onSubmit={sendOtp} className="space-y-4">
-          <label className="block space-y-1.5">
-            <span className="text-[12px] font-medium tracking-wide text-ink-soft">
-              Full name <span className="font-normal opacity-70">(required for new accounts)</span>
-            </span>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Your name"
-              className={field}
-              autoComplete="name"
-            />
-          </label>
+          {isRegister ? (
+            <label className="block space-y-1.5">
+              <span className={label}>Full name</span>
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Your name"
+                required
+                className={field}
+                autoComplete="name"
+              />
+            </label>
+          ) : null}
 
           <label className="block space-y-1.5">
-            <span className="text-[12px] font-medium tracking-wide text-ink-soft">
-              Mobile number
-            </span>
+            <span className={label}>Mobile number</span>
             <div className="flex overflow-hidden rounded-lg border border-forest/20 bg-[#fffdf8] transition focus-within:border-forest/45 focus-within:bg-white">
               <span className="inline-flex items-center border-r border-forest/15 bg-forest/[0.04] px-3.5 text-[15px] font-medium text-forest">
                 +91
@@ -256,33 +301,44 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
             </div>
           </label>
 
-          <label className="block space-y-1.5">
-            <span className="text-[12px] font-medium tracking-wide text-ink-soft">
-              Email <span className="font-normal opacity-70">(optional)</span>
-            </span>
-            <input
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              type="email"
-              placeholder="you@example.com"
-              className={field}
-              autoComplete="email"
-            />
-          </label>
+          {isRegister ? (
+            <>
+              <label className="block space-y-1.5">
+                <span className={label}>
+                  Email <span className="font-normal opacity-70">(optional)</span>
+                </span>
+                <input
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  type="email"
+                  placeholder="you@example.com"
+                  className={field}
+                  autoComplete="email"
+                />
+              </label>
+              <label className="block space-y-1.5">
+                <span className={label}>Set password</span>
+                <input
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  type="password"
+                  required
+                  minLength={6}
+                  placeholder="Minimum 6 characters"
+                  className={field}
+                  autoComplete="new-password"
+                />
+              </label>
+            </>
+          ) : null}
 
           <div>
-            <p className="mb-2 text-[12px] font-medium tracking-wide text-ink-soft">
-              Complete reCAPTCHA, then send OTP
-            </p>
+            <p className={`mb-2 ${label}`}>Complete reCAPTCHA</p>
             <div ref={captchaHostRef} className="min-h-[78px]" />
           </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex w-full items-center justify-center rounded-lg bg-forest px-4 py-3.5 text-[13px] font-semibold tracking-[0.14em] text-white uppercase transition hover:bg-forest-deep disabled:opacity-60"
-          >
-            {loading ? "Sending…" : "Send OTP"}
+          <button type="submit" disabled={loading} className={primaryBtn}>
+            {loading ? "Please wait…" : isRegister ? "Register & send OTP" : "Send OTP"}
           </button>
         </form>
       ) : (
@@ -291,40 +347,22 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
             {info || "Enter the 6-digit code sent to your phone"}
           </p>
           <label className="block space-y-1.5">
-            <span className="text-[12px] font-medium tracking-wide text-ink-soft">OTP</span>
+            <span className={label}>OTP</span>
             <input
               value={otp}
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
               placeholder="••••••"
               inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={6}
               required
               className={`${field} text-center text-xl tracking-[0.35em]`}
               autoComplete="one-time-code"
             />
           </label>
 
-          <label className="block space-y-1.5">
-            <span className="text-[12px] font-medium tracking-wide text-ink-soft">
-              Password{" "}
-              <span className="font-normal opacity-70">(required for new accounts)</span>
-            </span>
-            <input
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              type="password"
-              minLength={6}
-              placeholder="Min 6 characters"
-              className={field}
-              autoComplete="new-password"
-            />
-          </label>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex w-full items-center justify-center rounded-lg bg-forest px-4 py-3.5 text-[13px] font-semibold tracking-[0.14em] text-white uppercase transition hover:bg-forest-deep disabled:opacity-60"
-          >
-            {loading ? "Verifying…" : "Verify & continue"}
+          <button type="submit" disabled={loading} className={primaryBtn}>
+            {loading ? "Verifying…" : isRegister ? "Verify & complete registration" : "Verify & sign in"}
           </button>
           <button
             type="button"
@@ -332,9 +370,8 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
             disabled={loading}
             onClick={() => {
               clearVerifier();
-              setStep("phone");
+              setStep("details");
               setOtp("");
-              setPassword("");
               setError("");
               confirmationRef.current = null;
             }}
@@ -343,7 +380,17 @@ export function PhoneOtpAuth({ nextPath, onSuccess }: Props) {
           </button>
         </form>
       )}
+
       {error ? <p className="text-sm leading-relaxed text-sale">{error}</p> : null}
+      {switchHint && onSwitchMode ? (
+        <button
+          type="button"
+          onClick={() => onSwitchMode(switchHint)}
+          className="w-full text-center text-[13px] font-semibold tracking-wide text-forest underline underline-offset-4"
+        >
+          {switchHint === "login" ? "Go to Sign in" : "Go to Register"}
+        </button>
+      ) : null}
     </div>
   );
 }

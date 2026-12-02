@@ -377,9 +377,22 @@ export async function loginCustomer(payload: {
   );
 }
 
-/** Exchange Firebase phone OTP idToken for a store session JWT. */
+/** Is this mobile already a registered customer? */
+export async function checkPhoneRegistered(phone: string) {
+  const res = await apiFetch<ApiResult<{ registered: boolean }>>(
+    "/api/store/auth/check-phone",
+    { method: "POST", body: JSON.stringify({ phone }) },
+  );
+  return Boolean(res.data?.registered);
+}
+
+/**
+ * Exchange Firebase phone OTP idToken for a store session JWT.
+ * mode "register" creates the account (only after OTP), mode "login" needs an existing account.
+ */
 export async function loginWithFirebase(payload: {
   idToken: string;
+  mode: "register" | "login";
   name?: string;
   email?: string;
   password?: string;

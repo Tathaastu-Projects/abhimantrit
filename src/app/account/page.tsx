@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FormEvent, Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { getMe, getMyOrders, loginCustomer, registerCustomer } from "@/lib/api";
+import { getMe, getMyOrders, loginCustomer } from "@/lib/api";
 import { useAuthStore } from "@/lib/auth-store";
 import { formatINR } from "@/lib/format";
 import { PhoneOtpAuth } from "@/components/auth/PhoneOtpAuth";
@@ -77,23 +77,6 @@ function AccountPageInner() {
           phone: phone || undefined,
           email: email || undefined,
           password,
-        });
-        setSession(res.data.token, res.data.customer);
-        if (nextPath) {
-          router.replace(nextPath);
-          return;
-        }
-      } else if (mode === "register") {
-        const phone = onlyPhoneDigits(phoneDigits);
-        if (phone.length !== 10) {
-          setError("Enter a valid 10-digit mobile number");
-          return;
-        }
-        const res = await registerCustomer({
-          name: String(fd.get("name") || ""),
-          phone,
-          email: String(fd.get("email") || "").trim() || undefined,
-          password: String(fd.get("password") || ""),
         });
         setSession(res.data.token, res.data.customer);
         if (nextPath) {
@@ -184,7 +167,7 @@ function AccountPageInner() {
   }
 
   const tabs: Array<{ id: "otp" | "login" | "register"; label: string; show?: boolean }> = [
-    { id: "otp", label: "OTP", show: isFirebaseConfigured() },
+    { id: "otp", label: "OTP login", show: isFirebaseConfigured() },
     { id: "login", label: "Password", show: true },
     { id: "register", label: "Register", show: true },
   ];
@@ -208,16 +191,16 @@ function AccountPageInner() {
         {/* container-pad forces max-width:none — keep auth column narrow via inner wrap */}
         <div className="mx-auto flex w-full max-w-[24rem] flex-col">
           <h1 className="font-display text-center text-[2.35rem] leading-[1.1] text-forest sm:text-[2.75rem]">
-            {mode === "otp" ? "Welcome back" : mode === "login" ? "Sign in" : "Join us"}
+            {mode === "otp" ? "Welcome back" : mode === "login" ? "Sign in" : "Create account"}
           </h1>
           <p className="mt-3 text-center text-[15px] leading-relaxed text-ink-soft">
-            {nextPath === "/checkout"
-              ? "Sign in to continue to checkout."
-              : mode === "otp"
-                ? "Sign in with mobile OTP. Email is optional."
-                : mode === "login"
-                  ? "Sign in with mobile or email and your password."
-                  : "Create an account with mobile and password. Email is optional."}
+            {mode === "register"
+              ? "Fill your details, verify your mobile with OTP, and your account is ready."
+              : nextPath === "/checkout"
+                ? "Sign in to continue to checkout."
+                : mode === "otp"
+                  ? "Enter your registered mobile number — we’ll send a one-time code."
+                  : "Sign in with your mobile number or email and password."}
           </p>
 
           <div
@@ -261,21 +244,24 @@ function AccountPageInner() {
 
           <div className="mt-8 w-full">
             {mode === "otp" ? (
-              <PhoneOtpAuth nextPath={nextPath || undefined} />
+              <PhoneOtpAuth
+                key="otp-login"
+                mode="login"
+                nextPath={nextPath || undefined}
+                onSwitchMode={(m) => setMode(m === "register" ? "register" : "otp")}
+              />
+            ) : mode === "register" ? (
+              <PhoneOtpAuth
+                key="otp-register"
+                mode="register"
+                nextPath={nextPath || undefined}
+                onSwitchMode={(m) => setMode(m === "login" ? "otp" : "register")}
+              />
             ) : (
               <form onSubmit={onSubmit} className="space-y-4">
-                {mode === "register" ? (
-                  <label className="block space-y-1.5">
-                    <span className="text-[12px] font-medium tracking-wide text-ink-soft">
-                      Full name
-                    </span>
-                    <input name="name" required placeholder="Your name" className={field} />
-                  </label>
-                ) : null}
-
                 <label className="block space-y-1.5">
                   <span className="text-[12px] font-medium tracking-wide text-ink-soft">
-                    Mobile number {mode === "login" ? "(or email below)" : ""}
+                    Mobile number (or email below)
                   </span>
                   <div className="flex overflow-hidden rounded-lg border border-forest/20 bg-[#fffdf8] transition focus-within:border-forest/45 focus-within:bg-white">
                     <span className="inline-flex items-center border-r border-forest/15 bg-forest/[0.04] px-3.5 text-[15px] font-medium text-forest">
@@ -293,7 +279,6 @@ function AccountPageInner() {
                       inputMode="numeric"
                       pattern="[0-9]*"
                       maxLength={10}
-                      required={mode === "register"}
                       placeholder="10-digit number"
                       className="w-full bg-transparent px-4 py-3.5 text-[15px] text-ink outline-none placeholder:text-ink-soft/70"
                       autoComplete="tel-national"
@@ -304,9 +289,7 @@ function AccountPageInner() {
                 <label className="block space-y-1.5">
                   <span className="text-[12px] font-medium tracking-wide text-ink-soft">
                     Email{" "}
-                    <span className="font-normal opacity-70">
-                      {mode === "login" ? "(optional if mobile entered)" : "(optional)"}
-                    </span>
+                    <span className="font-normal opacity-70">(optional if mobile entered)</span>
                   </span>
                   <input
                     name="email"
@@ -326,14 +309,14 @@ function AccountPageInner() {
                     minLength={6}
                     placeholder="Minimum 6 characters"
                     className={field}
-                    autoComplete={mode === "login" ? "current-password" : "new-password"}
+                    autoComplete="current-password"
                   />
                 </label>
                 <button
                   type="submit"
                   className="mt-2 flex w-full items-center justify-center rounded-lg bg-forest px-4 py-3.5 text-[13px] font-semibold tracking-[0.14em] text-white uppercase transition hover:bg-forest-deep"
                 >
-                  {mode === "login" ? "Sign in" : "Create account"}
+                  Sign in
                 </button>
                 {error ? <p className="text-sm leading-relaxed text-sale">{error}</p> : null}
               </form>
