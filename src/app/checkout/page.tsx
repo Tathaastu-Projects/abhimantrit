@@ -33,7 +33,7 @@ export default function CheckoutPage() {
   const [authReady, setAuthReady] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<"cod" | "online">("cod");
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "online">("online");
   const [couponInput, setCouponInput] = useState("");
   const [coupon, setCoupon] = useState<CouponValidation | null>(null);
   const [couponMsg, setCouponMsg] = useState("");
@@ -313,6 +313,21 @@ export default function CheckoutPage() {
           <section className="rounded-3xl border border-[var(--border)] bg-temple/5 p-6">
             <h2 className="font-display text-2xl">Payment</h2>
             <div className="mt-4 space-y-3 text-sm">
+              <label className="flex items-start gap-3">
+                <input
+                  type="radio"
+                  name="pay"
+                  checked={paymentMethod === "online"}
+                  onChange={() => setPaymentMethod("online")}
+                  className="mt-0.5 accent-temple"
+                />
+                <span>
+                  <span className="font-medium">Pay online (Easebuzz — UPI / Cards / Netbanking)</span>
+                  <span className="mt-0.5 block text-[12px] text-ink-soft">
+                    Secure prepaid payment — available on all orders
+                  </span>
+                </span>
+              </label>
               <label
                 className={`flex items-start gap-3 ${codAllowed ? "" : "cursor-not-allowed opacity-55"}`}
               >
@@ -330,23 +345,8 @@ export default function CheckoutPage() {
                   <span className="font-medium">Cash on Delivery (COD)</span>
                   <span className="mt-0.5 block text-[12px] text-ink-soft">
                     {codAllowed
-                      ? `Available for orders up to ${formatINR(COD_MAX)}`
-                      : `Not available above ${formatINR(COD_MAX)} — please pay online`}
-                  </span>
-                </span>
-              </label>
-              <label className="flex items-start gap-3">
-                <input
-                  type="radio"
-                  name="pay"
-                  checked={paymentMethod === "online"}
-                  onChange={() => setPaymentMethod("online")}
-                  className="mt-0.5 accent-temple"
-                />
-                <span>
-                  <span className="font-medium">Pay online (Easebuzz — UPI / Cards / Netbanking)</span>
-                  <span className="mt-0.5 block text-[12px] text-ink-soft">
-                    Required for orders above {formatINR(COD_MAX)}
+                      ? `Available on orders below ${formatINR(COD_MAX)}`
+                      : `For orders of ${formatINR(COD_MAX)} and above, please choose a prepaid payment option`}
                   </span>
                 </span>
               </label>
