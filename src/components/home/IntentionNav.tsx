@@ -5,7 +5,7 @@ import type { StoreProduct } from "@/types/product";
 import { discountPercent, formatINR, hoverLines, primaryImage, productHref } from "@/lib/format";
 import { useCartStore } from "@/lib/cart-store";
 import { CardScroller } from "@/components/home/CardScroller";
-import { BagButton, HoverDetails } from "@/components/home/RashiBracelets";
+import { BagButton, CartQtyBar, HoverDetails } from "@/components/home/RashiBracelets";
 
 const INTENTIONS = [
   { id: "Peace", label: "Peace", description: "Calm mind & balance" },
@@ -54,7 +54,10 @@ function IntentionCard({
   product: StoreProduct;
 }) {
   const addItem = useCartStore((s) => s.addItem);
-  const inCart = useCartStore((s) => s.items.some((i) => i.productId === product._id));
+  const updateQty = useCartStore((s) => s.updateQty);
+  const cartLine = useCartStore((s) => s.items.find((i) => i.productId === product._id) || null);
+  const inCart = Boolean(cartLine);
+  const qty = cartLine?.qty || 0;
   const img = primaryImage(product.images);
   const sale = product.effectiveSalePrice ?? product.salePrice;
   const mrp = product.effectiveMrp ?? product.mrp;
@@ -64,7 +67,9 @@ function IntentionCard({
   const stones = stonesOf(product.title);
   const rating = product.ratingCount ? product.ratingAvg : undefined;
   const details = hoverLines(product);
-  const bagLabel = inCart ? "In cart" : stock <= 0 ? "Out of stock" : "Add to bag";
+  const bagLabel = stock <= 0 ? "Out of stock" : "Add to bag";
+  const variantId = cartLine?.variantId ?? activeVariant?._id ?? null;
+  const maxQty = cartLine?.maxQty ?? activeVariant?.quantity ?? stock ?? 99;
 
   function add(event: React.MouseEvent) {
     event.preventDefault();
@@ -82,6 +87,12 @@ function IntentionCard({
       maxQty: activeVariant?.quantity || stock,
       qty: 1,
     });
+  }
+
+  function bumpQty(event: React.MouseEvent, next: number) {
+    event.preventDefault();
+    event.stopPropagation();
+    updateQty(product._id, variantId, next);
   }
 
   return (
@@ -115,7 +126,37 @@ function IntentionCard({
           </span>
         ) : null}
         <HoverDetails labels={details} />
-        <BagButton label={bagLabel} onClick={add} disabled={stock <= 0 || inCart} />
+        {inCart ? (
+          <div
+            className="product-card__bag product-card__bag--qty z-[2]"
+            style={{ color: "#ffffff" }}
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+            }}
+          >
+            <button
+              type="button"
+              aria-label="Decrease quantity"
+              className="px-1 text-base leading-none"
+              onClick={(event) => bumpQty(event, qty - 1)}
+            >
+              −
+            </button>
+            <span className="min-w-[1.25rem] text-center text-xs font-semibold tabular-nums">{qty}</span>
+            <button
+              type="button"
+              aria-label="Increase quantity"
+              className="px-1 text-base leading-none disabled:opacity-40"
+              disabled={qty >= maxQty}
+              onClick={(event) => bumpQty(event, qty + 1)}
+            >
+              +
+            </button>
+          </div>
+        ) : (
+          <BagButton label={bagLabel} onClick={add} disabled={stock <= 0} />
+        )}
       </div>
 
       <div className="mt-3 flex items-center gap-1.5 px-1 text-[11px] text-[#6b6660]">
@@ -142,18 +183,20 @@ function IntentionCard({
       </p>
 
       <div className="card-hover__cta mt-auto pt-2">
-        {inCart ? (
-          <Link href="/cart" className="btn btn-primary w-full text-center">
-            In cart
-          </Link>
+        {stock <= 0 ? (
+          <button type="button" disabled className="btn w-full cursor-not-allowed bg-stone-200 text-ink-soft">
+            Out of stock
+          </button>
+        ) : inCart ? (
+          <CartQtyBar
+            qty={qty}
+            maxQty={maxQty}
+            onMinus={(event) => bumpQty(event, qty - 1)}
+            onPlus={(event) => bumpQty(event, qty + 1)}
+          />
         ) : (
-          <button
-            type="button"
-            onClick={add}
-            disabled={stock <= 0}
-            className="btn btn-primary w-full disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {stock <= 0 ? "Out of stock" : "Add To Cart"}
+          <button type="button" onClick={add} className="btn btn-primary w-full">
+            Add To Cart
           </button>
         )}
       </div>

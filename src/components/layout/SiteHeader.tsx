@@ -217,6 +217,7 @@ function SiteHeaderShell({
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const mobileMenuRef = useRef<HTMLDivElement>(null);
   const count = useCartStore((s) => s.items.reduce((n, i) => n + i.qty, 0));
   const customer = useAuthStore((s) => s.customer);
 
@@ -225,6 +226,38 @@ function SiteHeaderShell({
   useEffect(() => {
     setSearchOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const insideMenu = (target: EventTarget | null) => {
+      const panel = mobileMenuRef.current;
+      return Boolean(panel && target instanceof Node && panel.contains(target));
+    };
+    const closeIfOutside = (event: Event) => {
+      if (insideMenu(event.target)) return;
+      setOpen(false);
+    };
+    let touchStartY = 0;
+    const onTouchStart = (event: TouchEvent) => {
+      touchStartY = event.touches[0]?.clientY ?? 0;
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      if (insideMenu(event.target)) return;
+      const y = event.touches[0]?.clientY ?? 0;
+      if (Math.abs(y - touchStartY) < 8) return;
+      setOpen(false);
+    };
+    window.addEventListener("scroll", closeIfOutside, true);
+    document.addEventListener("wheel", closeIfOutside, { passive: true, capture: true });
+    document.addEventListener("touchstart", onTouchStart, { passive: true, capture: true });
+    document.addEventListener("touchmove", onTouchMove, { passive: true, capture: true });
+    return () => {
+      window.removeEventListener("scroll", closeIfOutside, true);
+      document.removeEventListener("wheel", closeIfOutside, { capture: true });
+      document.removeEventListener("touchstart", onTouchStart, { capture: true });
+      document.removeEventListener("touchmove", onTouchMove, { capture: true });
+    };
+  }, [open]);
 
   useLayoutEffect(() => {
     const el = headerRef.current;
@@ -453,7 +486,10 @@ function SiteHeaderShell({
             className="fixed inset-0 z-40 cursor-default bg-transparent lg:hidden"
             onClick={() => setOpen(false)}
           />
-          <div className="absolute left-3 top-full z-50 mt-2 w-[17rem] max-w-[calc(100vw-1.5rem)] rounded-2xl border border-[var(--border)] bg-white px-3 py-3 shadow-[0_16px_40px_rgba(15,61,46,0.14)] lg:hidden">
+          <div
+            ref={mobileMenuRef}
+            className="absolute left-3 top-full z-50 mt-2 w-[17rem] max-w-[calc(100vw-1.5rem)] rounded-2xl border border-[var(--border)] bg-white px-3 py-3 shadow-[0_16px_40px_rgba(15,61,46,0.14)] lg:hidden"
+          >
           <div className="grid gap-1">
             {navItems.map((item) => {
               const active = activeId === item.id;

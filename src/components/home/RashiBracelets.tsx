@@ -56,6 +56,45 @@ export function HoverDetails({ labels }: { labels: string[] }) {
   );
 }
 
+export function CartQtyBar({
+  qty,
+  maxQty,
+  onMinus,
+  onPlus,
+}: {
+  qty: number;
+  maxQty: number;
+  onMinus: (event: MouseEvent<HTMLButtonElement>) => void;
+  onPlus: (event: MouseEvent<HTMLButtonElement>) => void;
+}) {
+  return (
+    <div
+      className="btn btn-primary flex w-full items-center justify-between gap-1 px-1.5"
+      role="group"
+      aria-label="Cart quantity"
+    >
+      <button
+        type="button"
+        onClick={onMinus}
+        className="flex h-8 w-8 items-center justify-center rounded-full text-lg leading-none transition hover:bg-white/15"
+        aria-label="Decrease quantity"
+      >
+        −
+      </button>
+      <span className="min-w-[1.5rem] text-center text-sm font-semibold tabular-nums">{qty}</span>
+      <button
+        type="button"
+        onClick={onPlus}
+        disabled={qty >= maxQty}
+        className="flex h-8 w-8 items-center justify-center rounded-full text-lg leading-none transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-40"
+        aria-label="Increase quantity"
+      >
+        +
+      </button>
+    </div>
+  );
+}
+
 export function BagButton({
   href,
   label,
@@ -147,9 +186,12 @@ function RashiCard({
   logoSrc?: string;
 }) {
   const addItem = useCartStore((s) => s.addItem);
-  const inCart = useCartStore((s) =>
-    product ? s.items.some((i) => i.productId === product._id) : false,
+  const updateQty = useCartStore((s) => s.updateQty);
+  const cartLine = useCartStore((s) =>
+    product ? s.items.find((i) => i.productId === product._id) || null : null,
   );
+  const inCart = Boolean(cartLine);
+  const qty = cartLine?.qty || 0;
   const shopHref = `/shop?zodiac=${encodeURIComponent(sign.english)}`;
   const zodiacIcon = resolveImageUrl(
     logoSrc || `/uploads/zodiac/${sign.slug}-cut.webp`,
@@ -214,7 +256,9 @@ function RashiCard({
   const intention = product.intentions?.[0];
   const rating = product.ratingCount ? product.ratingAvg : undefined;
   const details = hoverLines(product);
-  const bagLabel = inCart ? "In cart" : stock <= 0 ? "Out of stock" : "Add to bag";
+  const bagLabel = stock <= 0 ? "Out of stock" : "Add to bag";
+  const variantId = cartLine?.variantId ?? activeVariant?._id ?? null;
+  const maxQty = cartLine?.maxQty ?? activeVariant?.quantity ?? stock ?? 99;
 
   function add(event: React.MouseEvent) {
     event.preventDefault();
@@ -232,6 +276,12 @@ function RashiCard({
       maxQty: activeVariant?.quantity || stock,
       qty: 1,
     });
+  }
+
+  function bumpQty(event: React.MouseEvent, next: number) {
+    event.preventDefault();
+    event.stopPropagation();
+    updateQty(product!._id, variantId, next);
   }
 
   return (
@@ -269,7 +319,37 @@ function RashiCard({
           </span>
         ) : null}
         <HoverDetails labels={details} />
-        <BagButton label={bagLabel} onClick={add} disabled={stock <= 0 || inCart} />
+        {inCart ? (
+          <div
+            className="product-card__bag product-card__bag--qty z-[2]"
+            style={{ color: "#ffffff" }}
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+            }}
+          >
+            <button
+              type="button"
+              aria-label="Decrease quantity"
+              className="px-1 text-base leading-none"
+              onClick={(event) => bumpQty(event, qty - 1)}
+            >
+              −
+            </button>
+            <span className="min-w-[1.25rem] text-center text-xs font-semibold tabular-nums">{qty}</span>
+            <button
+              type="button"
+              aria-label="Increase quantity"
+              className="px-1 text-base leading-none disabled:opacity-40"
+              disabled={qty >= maxQty}
+              onClick={(event) => bumpQty(event, qty + 1)}
+            >
+              +
+            </button>
+          </div>
+        ) : (
+          <BagButton label={bagLabel} onClick={add} disabled={stock <= 0} />
+        )}
       </div>
 
       <div className="mt-3 flex items-center gap-1.5 px-1 text-[11px] text-[#6b6660]">
@@ -304,18 +384,20 @@ function RashiCard({
       </p>
 
       <div className="card-hover__cta mt-auto pt-2">
-        {inCart ? (
-          <Link href="/cart" className="btn btn-primary w-full text-center">
-            In cart
-          </Link>
+        {stock <= 0 ? (
+          <button type="button" disabled className="btn w-full cursor-not-allowed bg-stone-200 text-ink-soft">
+            Out of stock
+          </button>
+        ) : inCart ? (
+          <CartQtyBar
+            qty={qty}
+            maxQty={maxQty}
+            onMinus={(event) => bumpQty(event, qty - 1)}
+            onPlus={(event) => bumpQty(event, qty + 1)}
+          />
         ) : (
-          <button
-            type="button"
-            onClick={add}
-            disabled={stock <= 0}
-            className="btn btn-primary w-full disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {stock <= 0 ? "Out of stock" : "Add To Cart"}
+          <button type="button" onClick={add} className="btn btn-primary w-full">
+            Add To Cart
           </button>
         )}
       </div>

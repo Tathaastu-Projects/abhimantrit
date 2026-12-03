@@ -44,6 +44,12 @@ function lineKey(item: { productId: string; variantId?: string | null }) {
   return `${item.productId}::${item.variantId || ""}`;
 }
 
+/** Phones stay on the page after add-to-cart. The drawer covers the screen, so it opens only from the cart icon. */
+function openCartDrawerOnAdd() {
+  if (typeof window === "undefined") return true;
+  return window.matchMedia("(min-width: 768px)").matches;
+}
+
 /** Merge local + server cart lines (same product/variant → higher qty wins). */
 export function mergeCartItems(local: CartItem[], remote: CartItem[]): CartItem[] {
   const map = new Map<string, CartItem>();
@@ -85,18 +91,20 @@ export const useCartStore = create<CartState>()(
       closeDrawer: () => set({ drawerOpen: false }),
       addItem: (item) => {
         const qty = item.qty ?? 1;
+        const showDrawer = openCartDrawerOnAdd();
         let added = false;
         set((state) => {
           const existing = state.items.find((i) =>
             sameLine(i, item.productId, item.variantId),
           );
-          // Already in cart — still open side cart so shopper can review
+          const drawerOpen = showDrawer || state.drawerOpen;
+          // Already in cart — desktop still opens the side cart so the shopper can review
           if (existing) {
-            return { items: state.items, drawerOpen: true };
+            return { items: state.items, drawerOpen };
           }
           added = true;
           return {
-            drawerOpen: true,
+            drawerOpen,
             items: [
               ...state.items,
               {
