@@ -188,12 +188,12 @@ export function ProductDetail({
         <div className="grid w-full items-start gap-4 lg:grid-cols-2 lg:gap-6 xl:gap-8">
           <div className="w-full min-w-0 lg:sticky lg:top-20 lg:self-start">
             <div className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-start gap-2 sm:gap-2.5">
-              <div className="aspect-square w-full max-h-[min(78vh,640px)] overflow-hidden rounded-2xl bg-[#f6f3ee] ring-1 ring-black/[0.04]">
+              <div className="w-full overflow-hidden rounded-2xl bg-[#f6f3ee] ring-1 ring-black/[0.04]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={resolveImageUrl(activeImage)}
                   alt={product.title}
-                  className="h-full w-full object-cover object-center"
+                  className="block h-auto w-full"
                 />
               </div>
 
