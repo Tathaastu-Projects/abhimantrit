@@ -21,11 +21,11 @@ export function HeroTicker({ phrases }: { phrases?: string[] }) {
       : DEFAULT_PHRASES;
 
   return (
-    <section className="hero-ticker py-2.5" aria-label="Abhimantrit highlights">
+    <section className="hero-ticker py-3" aria-label="Abhimantrit highlights">
       <SeamlessMarquee
         items={items}
-        durationSec={50}
-        itemClassName="px-4 text-[13px] font-medium tracking-[0.04em] text-white md:text-sm"
+        durationSec={85}
+        itemClassName="px-4 text-base font-medium tracking-[0.04em] text-white"
         separatorClassName="text-white/45"
       />
     </section>

@@ -3,6 +3,7 @@ import { getBlogs, getCatalog, FALLBACK_CATEGORIES, FALLBACK_INTENTIONS } from "
 import { getApiBaseUrlOrEmpty } from "@/lib/env";
 import { productUrlKey } from "@/lib/format";
 import { getSiteUrl } from "@/lib/site";
+import { VIRTUAL_COLLECTIONS } from "@/lib/virtualCollections";
 
 export const revalidate = 3600; // refresh sitemap hourly
 
@@ -115,6 +116,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   );
 
+  const virtualCollectionPages = VIRTUAL_COLLECTIONS.map((c) =>
+    entry(`/collections/${c.slug}`, {
+      changeFrequency: "daily",
+      priority: 0.8,
+      lastModified: now,
+    }),
+  );
+
   const intentionPages = FALLBACK_INTENTIONS.map((intention) =>
     entry(`/intention/${intention.toLowerCase()}`, {
       changeFrequency: "weekly",
@@ -156,6 +165,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...staticPages,
     ...categoryPages,
+    ...virtualCollectionPages,
     ...intentionPages,
     ...collectionPages,
     ...productPages,

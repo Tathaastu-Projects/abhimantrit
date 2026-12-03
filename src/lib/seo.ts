@@ -112,7 +112,7 @@ export async function getPageSeo(pageKey: string): Promise<PageSeo> {
   }
 }
 
-export async function buildPageMetadata(pageKey: string): Promise<Metadata> {
+export async function buildPageMetadata(pageKey: string, path?: string): Promise<Metadata> {
   const seo = await getPageSeo(pageKey);
   const title = seo.metaTitle || FALLBACK.home.metaTitle!;
   const description = seo.metaDescription || FALLBACK.home.metaDescription!;
@@ -122,12 +122,14 @@ export async function buildPageMetadata(pageKey: string): Promise<Metadata> {
       absolute: title,
     },
     description,
+    // Clean canonical URL: filtered / sorted / paginated versions point back to it
+    ...(path ? { alternates: { canonical: path } } : {}),
     openGraph: {
       title,
       description,
       siteName: "Abhimantrit by Tathasstu",
       type: "website",
-      url: getSiteUrl(),
+      url: path ? `${getSiteUrl()}${path}` : getSiteUrl(),
     },
     twitter: {
       card: "summary_large_image",

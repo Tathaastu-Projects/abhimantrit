@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props) {
   if (!isShopCategory(category) && category !== "stone") {
     return {};
   }
-  return buildPageMetadata(category);
+  return buildPageMetadata(category, `/${category}`);
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {

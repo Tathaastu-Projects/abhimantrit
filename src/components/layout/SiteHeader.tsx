@@ -162,7 +162,6 @@ export function SiteHeader({ menu, logoSrc, headerBar }: Props) {
           logoSrc={logoSrc}
           headerBar={headerBar}
           activeId={null}
-          isHome={false}
         />
       }
     >
@@ -191,7 +190,6 @@ function SiteHeaderInner({ menu, logoSrc, headerBar }: Props) {
       logoSrc={logoSrc}
       headerBar={headerBar}
       activeId={activeId}
-      isHome={pathname === "/"}
       navItems={navItems}
       pathname={pathname}
       searchParams={searchParams}
@@ -204,77 +202,55 @@ function SiteHeaderShell({
   activeId,
   logoSrc = "",
   headerBar,
-  isHome = false,
   navItems = MAIN_NAV,
   pathname = "/",
   searchParams,
 }: Props & {
   activeId: string | null;
-  isHome?: boolean;
   navItems?: NavItem[];
   pathname?: string;
   searchParams?: URLSearchParams | null;
 }) {
   const [open, setOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [openSub, setOpenSub] = useState<string | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
-  const [hasVideoHero, setHasVideoHero] = useState(false);
-  const [overVideo, setOverVideo] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
   const count = useCartStore((s) => s.items.reduce((n, i) => n + i.qty, 0));
   const customer = useAuthStore((s) => s.customer);
 
   useEffect(() => setMounted(true), []);
 
   useEffect(() => {
-    const sync = () => {
-      const present = document.documentElement.getAttribute("data-home-video-hero") === "1";
-      const active = present && isHome;
-      setHasVideoHero(active);
-      if (active) setOverVideo(true);
-      else setOverVideo(false);
-    };
-    sync();
-    window.addEventListener("abhi:home-video-hero", sync);
-    return () => window.removeEventListener("abhi:home-video-hero", sync);
-  }, [isHome]);
+    setSearchOpen(false);
+  }, [pathname]);
 
-  useEffect(() => {
-    if (!hasVideoHero) {
-      setOverVideo(false);
-      return;
-    }
-    const hero = document.getElementById("home-video-hero");
-    if (!hero) {
-      setOverVideo(false);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setOverVideo(entry.isIntersecting && entry.intersectionRatio > 0.35);
-      },
-      { threshold: [0, 0.35, 0.6, 1] },
-    );
-    observer.observe(hero);
+  useLayoutEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const apply = () => {
+      document.documentElement.style.setProperty("--site-header-offset", `${el.offsetHeight}px`);
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(el);
     return () => observer.disconnect();
-  }, [hasVideoHero]);
+  }, []);
 
   const barItems =
     headerBar && headerBar.length
       ? headerBar.map((s) => String(s || "").trim()).filter(Boolean)
       : DEFAULT_HEADER_BAR;
 
-  const transparent = hasVideoHero && overVideo && !open;
+  // Home video used to fade the header. Keep the same white bar on every page.
+  const transparent = false;
   const linkClass = transparent ? navLinkClassOverVideo : navLinkClass;
 
   return (
     <header
-      className={cn(
-        "z-50 transition-[background-color,box-shadow,backdrop-filter,border-color] duration-300",
-        hasVideoHero
-          ? cn("fixed inset-x-0 top-0", transparent ? "bg-transparent" : "bg-white shadow-sm")
-          : "sticky top-0 bg-white shadow-sm",
-      )}
+      ref={headerRef}
+      className="sticky top-0 z-50 bg-white shadow-sm"
     >
       {/* Top utility bar — translucent while over home video */}
       <div
@@ -285,13 +261,13 @@ function SiteHeaderShell({
             : "border-b border-forest-deep bg-forest",
         )}
       >
-        <div className="flex items-center gap-3 px-3 py-1.5 text-[11px] text-white md:gap-4 md:px-6 md:text-xs lg:px-8">
+        <div className="flex items-center gap-3 px-3 py-2 text-sm text-white md:gap-4 md:px-6 lg:px-8">
           <SeamlessMarquee
             className="min-w-0 flex-1"
             items={barItems}
-            durationSec={42}
+            durationSec={85}
             aria-label="Store highlights"
-            itemClassName="text-[11px] tracking-wide text-white md:text-xs"
+            itemClassName="text-sm tracking-wide text-white"
             separatorClassName="mx-2.5 text-white/50"
           />
           <div className="flex shrink-0 items-center justify-end gap-3 whitespace-nowrap tracking-wide text-white">
@@ -320,7 +296,7 @@ function SiteHeaderShell({
           transparent ? "border-b-0 bg-transparent" : "border-b border-[var(--border)] bg-white",
         )}
       >
-        <div className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-2 px-3 py-2.5 sm:px-4 md:gap-3 md:px-6 md:py-3 lg:px-8">
+        <div className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-2 px-3 py-1 sm:px-4 md:gap-3 md:px-6 md:py-1.5 lg:px-8">
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
@@ -363,6 +339,20 @@ function SiteHeaderShell({
             </Link>
           </div>
 
+          {searchOpen ? (
+            <SearchBox
+              autoFocus
+              placeholder="Search for products, rituals, or remedies..."
+              className="mx-auto w-full min-w-0 max-w-3xl"
+              onRequestClose={() => setSearchOpen(false)}
+              inputClassName={cn(
+                "w-full rounded-full py-2.5 pl-10 pr-10 text-sm outline-none focus:ring-2",
+                transparent
+                  ? "border border-white/35 bg-white/15 text-white placeholder:text-white/70 focus:border-white/55 focus:ring-white/20"
+                  : "border border-[var(--border)] bg-[#f7f3ec] placeholder:text-ink-soft/80 focus:border-forest/40 focus:ring-forest/10",
+              )}
+            />
+          ) : (
           <nav
             className="hidden min-w-0 items-center justify-center gap-1 overflow-visible lg:flex xl:gap-1.5"
             aria-label="Category Tabs"
@@ -404,6 +394,7 @@ function SiteHeaderShell({
               );
             })}
           </nav>
+          )}
 
           <div className="flex items-center justify-end gap-2 sm:gap-2.5">
             <Link
@@ -441,17 +432,16 @@ function SiteHeaderShell({
                 {mounted ? count : 0}
               </span>
             </button>
-            <SearchBox
-              iconOnly
-              placeholder="Search for products, rituals, or remedies..."
-              iconButtonClassName={transparent ? "header-icon-btn--on-video" : undefined}
-              inputClassName={cn(
-                "w-full rounded-full py-2 pl-9 pr-3 text-xs outline-none focus:ring-2",
-                transparent
-                  ? "border border-white/35 bg-white/15 text-white placeholder:text-white/70 focus:border-white/55 focus:ring-white/20"
-                  : "border border-[var(--border)] bg-[#f7f3ec] placeholder:text-ink-soft/80 focus:border-forest/40 focus:ring-forest/10",
-              )}
-            />
+            {searchOpen ? null : (
+              <SearchBox
+                iconOnly
+                onExpand={() => {
+                  setHoverId(null);
+                  setSearchOpen(true);
+                }}
+                iconButtonClassName={transparent ? "header-icon-btn--on-video" : undefined}
+              />
+            )}
           </div>
         </div>
       </div>

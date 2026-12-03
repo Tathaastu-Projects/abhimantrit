@@ -146,7 +146,7 @@ export function HomeVideoHero({
   return (
     <section
       id="home-video-hero"
-      className="home-video-hero relative isolate flex h-[100svh] min-h-[100svh] w-full items-center justify-center overflow-hidden"
+      className="home-video-hero relative isolate flex h-[calc(100svh-var(--site-header-offset,6.75rem))] min-h-[calc(100svh-var(--site-header-offset,6.75rem))] w-full items-center justify-center overflow-hidden"
       style={{
         background:
           "radial-gradient(120% 80% at 50% 20%, #5c4030 0%, #2a1f18 45%, #1a1510 100%)",

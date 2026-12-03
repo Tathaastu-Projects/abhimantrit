@@ -16,6 +16,11 @@ type Props = {
   iconButtonClassName?: string;
   /** Show only the search icon until clicked/expanded */
   iconOnly?: boolean;
+  /** Parent renders the open field itself (keeps the icon from growing in place). */
+  onExpand?: () => void;
+  /** Close control for a parent-owned open field. */
+  onRequestClose?: () => void;
+  autoFocus?: boolean;
 };
 
 export function SearchBox({
@@ -24,6 +29,9 @@ export function SearchBox({
   inputClassName,
   iconButtonClassName,
   iconOnly = false,
+  onExpand,
+  onRequestClose,
+  autoFocus = false,
 }: Props) {
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -37,12 +45,13 @@ export function SearchBox({
     const onClick = (e: MouseEvent) => {
       if (!boxRef.current?.contains(e.target as Node)) {
         setOpen(false);
-        if (iconOnly && !q.trim()) setExpanded(false);
+        if (onRequestClose) onRequestClose();
+        else if (iconOnly && !q.trim()) setExpanded(false);
       }
     };
     document.addEventListener("mousedown", onClick);
     return () => document.removeEventListener("mousedown", onClick);
-  }, [iconOnly, q]);
+  }, [iconOnly, onRequestClose, q]);
 
   useEffect(() => {
     if (!q.trim()) {
@@ -58,10 +67,10 @@ export function SearchBox({
   }, [q]);
 
   useEffect(() => {
-    if (expanded && iconOnly) {
+    if (autoFocus || (expanded && iconOnly)) {
       inputRef.current?.focus();
     }
-  }, [expanded, iconOnly]);
+  }, [autoFocus, expanded, iconOnly]);
 
   if (iconOnly && !expanded) {
     return (
@@ -70,7 +79,7 @@ export function SearchBox({
           type="button"
           className={cn("header-icon-btn", iconButtonClassName)}
           aria-label="Open search"
-          onClick={() => setExpanded(true)}
+          onClick={() => (onExpand ? onExpand() : setExpanded(true))}
         >
           <SearchIcon />
         </button>
@@ -83,7 +92,7 @@ export function SearchBox({
       ref={boxRef}
       className={cn(
         "relative",
-        iconOnly ? "w-[min(18rem,70vw)] sm:w-72" : "w-full max-w-md",
+        className ? null : iconOnly ? "w-[min(18rem,70vw)] sm:w-72" : "w-full max-w-md",
         className,
       )}
     >
@@ -92,6 +101,7 @@ export function SearchBox({
           e.preventDefault();
           if (!q.trim()) return;
           setOpen(false);
+          onRequestClose?.();
           router.push(`/search?q=${encodeURIComponent(q.trim())}`);
         }}
         className="relative"
@@ -107,7 +117,8 @@ export function SearchBox({
           onKeyDown={(e) => {
             if (e.key === "Escape") {
               setOpen(false);
-              if (iconOnly && !q.trim()) {
+              if (onRequestClose) onRequestClose();
+              else if (iconOnly && !q.trim()) {
                 setExpanded(false);
                 inputRef.current?.blur();
               }
@@ -120,6 +131,16 @@ export function SearchBox({
           }
           aria-label="Search products"
         />
+        {onRequestClose ? (
+          <button
+            type="button"
+            className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-ink-soft hover:bg-black/5"
+            aria-label="Close search"
+            onClick={() => onRequestClose()}
+          >
+            <CloseIcon />
+          </button>
+        ) : null}
       </form>
 
       {open && hits.length > 0 ? (
@@ -132,7 +153,10 @@ export function SearchBox({
                 key={p._id}
                 href={productHref(p)}
                 className="flex items-center gap-3 px-3 py-2.5 hover:bg-stone-100/70"
-                onClick={() => setOpen(false)}
+                onClick={() => {
+                  setOpen(false);
+                  onRequestClose?.();
+                }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={img.url} alt={img.alt} className="h-12 w-12 rounded-lg object-cover" />
@@ -148,6 +172,7 @@ export function SearchBox({
             className="w-full border-t border-[var(--border)] px-3 py-2 text-left text-sm text-temple"
             onClick={() => {
               setOpen(false);
+              onRequestClose?.();
               router.push(`/search?q=${encodeURIComponent(q.trim())}`);
             }}
           >
@@ -156,6 +181,14 @@ export function SearchBox({
         </div>
       ) : null}
     </div>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
+    </svg>
   );
 }
 
