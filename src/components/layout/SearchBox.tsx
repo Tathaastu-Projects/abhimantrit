@@ -77,7 +77,7 @@ export function SearchBox({
       <div ref={boxRef} className={cn("relative", className)}>
         <button
           type="button"
-          className={cn("header-icon-btn", iconButtonClassName)}
+          className={cn("header-icon-btn inline-flex", iconButtonClassName)}
           aria-label="Open search"
           onClick={() => (onExpand ? onExpand() : setExpanded(true))}
         >

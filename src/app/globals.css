@@ -682,7 +682,6 @@ a {
 }
 
 .header-icon-btn {
-  display: inline-flex;
   align-items: center;
   justify-content: center;
   height: 2.35rem;
@@ -733,6 +732,31 @@ a {
   transform: none;
 }
 
+.home-video-hero {
+  height: calc(100svh - var(--site-header-offset, 4.5rem));
+  min-height: calc(100svh - var(--site-header-offset, 4.5rem));
+}
+
+/* Landscape video in a tall phone screen was cropping to a close zoom. */
+@media (max-width: 767px) {
+  .home-video-hero {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+
+  .home-video-hero > img,
+  .home-video-hero > video {
+    object-fit: cover;
+    object-position: center center;
+  }
+}
+
+/* Fixed header sits over the page, so main starts below it. */
+body > main {
+  padding-top: var(--site-header-offset, 4.5rem);
+}
+
 /* Space between full-screen video hero and image banners */
 /* Trust cards sit between video and banners — keep banner gap tight */
 .home-after-video {
@@ -742,7 +766,7 @@ a {
 
 /* Fixed home header spacer so content isn't under the bar */
 html[data-home-video-hero="1"] body > main {
-  padding-top: 0;
+  padding-top: var(--site-header-offset, 4.5rem);
 }
 
 /* 3D explorer — one viewport, no scrollbars on the iframe */

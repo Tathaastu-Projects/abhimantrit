@@ -3,10 +3,16 @@ import type { CategoryTile } from "@/types/product";
 import { resolveBannerUrl } from "@/lib/format";
 import { shopCategoryHref } from "@/lib/categoryRoutes";
 
-function TileLabel({ label }: { label: string }) {
+function TileLabel({ label, compact = false }: { label: string; compact?: boolean }) {
   return (
-    <span className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] flex justify-center bg-gradient-to-t from-black/40 via-black/10 to-transparent px-3 pb-3 pt-12 md:pb-4">
-      <span className="rounded-full bg-white/95 px-3.5 py-1.5 text-center text-xs font-bold uppercase tracking-[0.12em] text-forest shadow-sm sm:text-sm md:px-4 md:py-2 md:text-[15px]">
+    <span className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] flex justify-center bg-gradient-to-t from-black/40 via-black/10 to-transparent px-2 pb-2.5 pt-8 md:px-3 md:pb-4 md:pt-12">
+      <span
+        className={
+          compact
+            ? "max-w-full rounded-full bg-white/95 px-2.5 py-1 text-center text-[10px] font-bold uppercase leading-tight tracking-[0.08em] text-forest shadow-sm"
+            : "rounded-full bg-white/95 px-3.5 py-1.5 text-center text-xs font-bold uppercase tracking-[0.12em] text-forest shadow-sm sm:text-sm md:px-4 md:py-2 md:text-[15px]"
+        }
+      >
         {label}
       </span>
     </span>
@@ -35,8 +41,6 @@ function Tile({ tile }: { tile: CategoryTile }) {
   );
 }
 
-const FULL_WIDTH_MOBILE = new Set(["bracelets", "frame", "rudraksha", "tumbles"]);
-
 /** Shop by Category — images from admin/backend only (`/uploads/...`). */
 export function ShopByCategory({ tiles }: { tiles?: CategoryTile[] }) {
   const items = (tiles || []).filter((tile) => tile?.id);
@@ -54,28 +58,26 @@ export function ShopByCategory({ tiles }: { tiles?: CategoryTile[] }) {
         ))}
       </div>
 
-      <div className="relative mt-5 grid grid-cols-2 gap-2.5 px-4 md:hidden">
+      <div className="mt-5 grid grid-cols-2 gap-2.5 px-4 md:hidden">
         {items.map((tile) => {
-          const full = FULL_WIDTH_MOBILE.has(tile.id);
           const src = resolveBannerUrl(tile.image);
           const href = shopCategoryHref(tile.href, tile.id);
           return (
             <Link
               key={tile.id}
               href={href}
-              className={`group relative overflow-hidden bg-[#efe8dc] ${
-                full ? "col-span-2 min-h-[170px]" : "min-h-[150px]"
-              }`}
+              className="group relative overflow-hidden bg-[#efe8dc]"
+              style={{ aspectRatio: "4 / 3" }}
             >
               {src ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={src}
                   alt={tile.label}
-                  className="absolute inset-0 h-full w-full object-cover"
+                  className="absolute inset-0 h-full w-full object-cover object-center"
                 />
               ) : null}
-              <TileLabel label={tile.label} />
+              <TileLabel label={tile.label} compact />
             </Link>
           );
         })}

@@ -250,18 +250,17 @@ function SiteHeaderShell({
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-50 bg-white shadow-sm"
+      className="fixed inset-x-0 top-0 z-50 w-full bg-white pt-[env(safe-area-inset-top)] shadow-sm"
     >
       {/* Top utility bar — translucent while over home video */}
       <div
         className={cn(
-          "hidden sm:block",
           transparent
             ? "border-b border-white/15 bg-black/25 backdrop-blur-md"
             : "border-b border-forest-deep bg-forest",
         )}
       >
-        <div className="flex items-center gap-3 px-3 py-2 text-sm text-white md:gap-4 md:px-6 lg:px-8">
+        <div className="flex items-center gap-3 px-3 py-1.5 text-sm text-white sm:py-2 md:gap-4 md:px-6 lg:px-8">
           <SeamlessMarquee
             className="min-w-0 flex-1"
             items={barItems}
@@ -270,7 +269,7 @@ function SiteHeaderShell({
             itemClassName="text-sm tracking-wide text-white"
             separatorClassName="mx-2.5 text-white/50"
           />
-          <div className="flex shrink-0 items-center justify-end gap-3 whitespace-nowrap tracking-wide text-white">
+          <div className="hidden shrink-0 items-center justify-end gap-3 whitespace-nowrap tracking-wide text-white sm:flex">
             <Link href="/account" className="hover:text-white/80">
               Account
             </Link>
@@ -322,7 +321,7 @@ function SiteHeaderShell({
                   fetchPriority="high"
                   decoding="async"
                   className={cn(
-                    "h-11 w-auto max-w-[12rem] object-contain sm:h-12 md:h-14 md:max-w-[14rem]",
+                    "h-9 w-auto max-w-[8.75rem] object-contain sm:h-12 sm:max-w-[12rem] md:h-14 md:max-w-[14rem]",
                     transparent && "drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]",
                   )}
                 />
@@ -423,7 +422,7 @@ function SiteHeaderShell({
             </Link>
             <button
               type="button"
-              className={cn("header-icon-btn relative", transparent && "header-icon-btn--on-video")}
+              className={cn("header-icon-btn relative inline-flex", transparent && "header-icon-btn--on-video")}
               aria-label="Cart"
               onClick={() => useCartStore.getState().openDrawer()}
             >
@@ -447,9 +446,15 @@ function SiteHeaderShell({
       </div>
 
       {open ? (
-        <div className="border-b border-[var(--border)] bg-white px-4 py-4 lg:hidden">
-          <SearchBox placeholder="Search for products, rituals, or remedies..." />
-          <div className="mt-4 grid gap-1">
+        <>
+          <button
+            type="button"
+            aria-label="Close menu"
+            className="fixed inset-0 z-40 cursor-default bg-transparent lg:hidden"
+            onClick={() => setOpen(false)}
+          />
+          <div className="absolute left-3 top-full z-50 mt-2 w-[17rem] max-w-[calc(100vw-1.5rem)] rounded-2xl border border-[var(--border)] bg-white px-3 py-3 shadow-[0_16px_40px_rgba(15,61,46,0.14)] lg:hidden">
+          <div className="grid gap-1">
             {navItems.map((item) => {
               const active = activeId === item.id;
               const hasCols = Boolean(item.columns?.some((c) => c.links?.length));
@@ -461,7 +466,7 @@ function SiteHeaderShell({
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "inline-flex min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-3 text-base font-semibold",
+                        "inline-flex min-w-0 flex-1 items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2.5 text-base font-semibold",
                         active ? "bg-[#F3B754] text-ink" : "text-ink hover:bg-mist",
                       )}
                       onClick={() => setOpen(false)}
@@ -513,7 +518,7 @@ function SiteHeaderShell({
                                     )}
                                     onClick={() => setOpen(false)}
                                   >
-                                    <span>{link.label}</span>
+                                    <span className="min-w-0 break-words">{link.label}</span>
                                     {selected ? (
                                       <span className="text-[10px] font-bold uppercase text-forest">
                                         Selected
@@ -546,7 +551,8 @@ function SiteHeaderShell({
               Contact Us
             </Link>
           </div>
-        </div>
+          </div>
+        </>
       ) : null}
     </header>
   );

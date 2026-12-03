@@ -146,7 +146,7 @@ export function HomeVideoHero({
   return (
     <section
       id="home-video-hero"
-      className="home-video-hero relative isolate flex h-[calc(100svh-var(--site-header-offset,6.75rem))] min-h-[calc(100svh-var(--site-header-offset,6.75rem))] w-full items-center justify-center overflow-hidden"
+      className="home-video-hero relative isolate flex w-full items-center justify-center overflow-hidden"
       style={{
         background:
           "radial-gradient(120% 80% at 50% 20%, #5c4030 0%, #2a1f18 45%, #1a1510 100%)",
@@ -211,16 +211,16 @@ export function HomeVideoHero({
         aria-hidden
       />
 
-      <div className="pointer-events-none relative z-10 mx-auto flex max-w-4xl flex-col items-center px-5 text-center text-white">
-        <h1 className="font-display text-[1.75rem] font-semibold leading-tight tracking-tight [text-shadow:0_2px_18px_rgba(0,0,0,0.55)] sm:text-4xl md:text-5xl lg:text-[3.4rem]">
+      <div className="pointer-events-none relative z-10 mx-auto flex max-w-4xl flex-col items-center px-4 text-center text-white">
+        <h1 className="font-display text-base font-semibold leading-snug tracking-tight [text-shadow:0_2px_18px_rgba(0,0,0,0.55)] sm:text-4xl md:text-5xl lg:text-[3.4rem]">
           {HERO_TITLE}
         </h1>
-        <p className="mt-3 text-sm leading-relaxed text-white/95 [text-shadow:0_1px_10px_rgba(0,0,0,0.6)] sm:text-base md:mt-4 md:text-lg lg:text-xl">
+        <p className="mt-1.5 text-[11px] leading-snug text-white/95 [text-shadow:0_1px_10px_rgba(0,0,0,0.6)] sm:mt-3 sm:text-base md:mt-4 md:text-lg lg:text-xl">
           {HERO_SUBTITLE}
         </p>
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-7 z-10 flex justify-center">
+      <div className="pointer-events-none absolute inset-x-0 bottom-2 z-10 flex justify-center sm:bottom-7">
         <button
           type="button"
           onClick={scrollNext}
