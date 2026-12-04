@@ -9,11 +9,14 @@ import type { ProductContentSections } from "@/types/product";
 const SECTION_ORDER: { key: keyof ProductContentSections; label: string }[] = [
   { key: "shopByRashi", label: "Shop by Rashi" },
   { key: "keyBenefits", label: "Key Benefits" },
-  { key: "howToWear", label: "How to Wear" },
+  { key: "whyToWear", label: "Why to Wear?" },
+  { key: "howToWear", label: "How to Wear?" },
+  { key: "dharanVidhi", label: "Dharan Karne ki Vidhi" },
   { key: "bestDayToWear", label: "Best Day to Wear" },
   { key: "productSpecification", label: "Product Specification" },
   { key: "careInstructions", label: "Care Instructions" },
   { key: "packaging", label: "Packaging" },
+  { key: "shippingReturnPolicy", label: "Shipping & Return Policy" },
   { key: "returnExchange", label: "Return & Exchange" },
 ];
 

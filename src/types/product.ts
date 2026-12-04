@@ -59,11 +59,14 @@ export type ProductAttributes = {
 export type ProductContentSections = {
   shopByRashi?: string;
   keyBenefits?: string;
+  whyToWear?: string;
   howToWear?: string;
+  dharanVidhi?: string;
   bestDayToWear?: string;
   productSpecification?: string;
   careInstructions?: string;
   packaging?: string;
+  shippingReturnPolicy?: string;
   returnExchange?: string;
 };
 
