@@ -43,7 +43,7 @@ export function CertifiedAuthentic({ bannerUrl }: Props) {
       <div className="relative w-full overflow-hidden">
         <Image
           src={src}
-          alt="Abhimantrit certified and authentic — natural crystals and Rudraksha"
+          alt="Siddhmantrit certified and authentic — natural crystals and Rudraksha"
           width={1920}
           height={600}
           unoptimized

@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const metaDescription =
     String(product.seo?.metaDescription || "").trim() ||
     stripHtml(product.shortDescription) ||
-    `Shop ${product.title} at Abhimantrit`;
+    `Shop ${product.title} at Siddhmantrit`;
   return {
     title: {
       absolute: metaTitle,

@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   } else {
     const { collection } = await getCollection(slug, { withProducts: false, includeFacets: false });
     if (!collection || typeof collection.title !== "string") return {};
-    title = collection.seo?.metaTitle || `${collection.title} | Abhimantrit by Tathasstu`;
+    title = collection.seo?.metaTitle || `${collection.title} | Siddhmantrit by Tathasstu`;
     description =
       collection.seo?.metaDescription || collection.description || collection.subtitle || "";
   }
@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     // Filtered / sorted / paginated versions all point to the clean URL
     alternates: { canonical: path },
-    openGraph: { title, description, url: path, siteName: "Abhimantrit by Tathasstu", type: "website" },
+    openGraph: { title, description, url: path, siteName: "Siddhmantrit by Tathasstu", type: "website" },
     twitter: { card: "summary_large_image", title, description },
   };
 }

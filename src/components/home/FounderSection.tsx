@@ -112,7 +112,7 @@ export function FounderSection() {
             </h2>
             <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-ink-soft md:text-base">
               Every crystal and Rudraksha is thoughtfully selected with astrological guidance,
-              checked for authenticity, and Abhimantrit through Vedic rituals.
+              checked for authenticity, and Siddhmantrit through Vedic rituals.
             </p>
 
             <div ref={statsRef} className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-3 sm:gap-4 md:mt-9">

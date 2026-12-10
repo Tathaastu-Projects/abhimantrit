@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { FormEvent, Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { getMe, getMyOrders, loginCustomer } from "@/lib/api";
+import { getMe, loginCustomer } from "@/lib/api";
 import { useAuthStore } from "@/lib/auth-store";
-import { formatINR } from "@/lib/format";
 import { PhoneOtpAuth } from "@/components/auth/PhoneOtpAuth";
+import { AccountDashboard } from "@/components/account/AccountDashboard";
 import { isFirebaseConfigured } from "@/lib/firebase";
 
 const field =
@@ -32,7 +31,6 @@ function AccountPageInner() {
   );
   const [error, setError] = useState("");
   const [phoneDigits, setPhoneDigits] = useState("");
-  const [orders, setOrders] = useState<unknown[]>([]);
   const [mounted, setMounted] = useState(false);
 
   function onlyPhoneDigits(value: string) {
@@ -49,10 +47,7 @@ function AccountPageInner() {
         setSession(token, me.data);
         if (nextPath) {
           router.replace(nextPath);
-          return;
         }
-        const o = await getMyOrders(token);
-        setOrders(o.data || []);
       } catch {
         clearSession();
       }
@@ -102,80 +97,11 @@ function AccountPageInner() {
 
   if (customer && token) {
     return (
-      <div className="container-pad max-w-3xl py-12">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="font-display text-4xl">Hello, {customer.name}</h1>
-            <p className="mt-2 text-ink-soft">{customer.email}</p>
-            {customer.phone ? (
-              <p className="mt-1 text-sm text-ink-soft">{customer.phone}</p>
-            ) : null}
-          </div>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={() => clearSession()}
-          >
-            Log out
-          </button>
-        </div>
-
-        <section className="mt-10">
-          <h2 className="font-display text-2xl">Your orders</h2>
-          {!orders.length ? (
-            <p className="mt-3 text-sm text-ink-soft">
-              No orders yet.{" "}
-              <Link href="/shop" className="text-temple">
-                Browse the shop
-              </Link>
-            </p>
-          ) : (
-            <ul className="mt-4 space-y-3">
-              {orders.map((raw) => {
-                const o = raw as {
-                  _id: string;
-                  orderNumber: string;
-                  status: string;
-                  paymentStatus?: string;
-                  pricing?: { total?: number };
-                  createdAt?: string;
-                };
-                return (
-                  <li
-                    key={o._id}
-                    className="rounded-2xl border border-[var(--border)] bg-white/50 px-4 py-3 text-sm"
-                  >
-                    <div className="flex flex-wrap justify-between gap-2">
-                      <span className="font-semibold">{o.orderNumber}</span>
-                      <span className="text-ink-soft capitalize">
-                        {o.status}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-ink-soft">
-                      {o.pricing?.total != null
-                        ? formatINR(o.pricing.total)
-                        : ""}{" "}
-                      · {o.paymentStatus || "pending"}
-                    </p>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/wishlist" className="btn btn-ghost">
-            Wishlist
-          </Link>
-          <Link href="/track-order" className="btn btn-ghost">
-            Track order
-          </Link>
-          <Link href="/account/faqs" className="btn btn-ghost">
-            FAQs
-          </Link>
-        </div>
-      </div>
+      <AccountDashboard
+        token={token}
+        customer={customer}
+        onLogout={() => clearSession()}
+      />
     );
   }
 
@@ -404,7 +330,7 @@ function AccountPageInner() {
             <p className="mt-8 text-center text-[14px] text-ink-soft">
               {tab === "signup"
                 ? "Already have an account?"
-                : "New to Abhimantrit?"}{" "}
+                : "New to Siddhmantrit?"}{" "}
               <button
                 type="button"
                 onClick={() =>

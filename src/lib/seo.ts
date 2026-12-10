@@ -5,96 +5,96 @@ import type { PageSeo } from "@/types/product";
 
 const FALLBACK: Record<string, PageSeo> = {
   home: {
-    metaTitle: "Abhimantrit by Tathasstu | Energised Rudraksha & Gemstones.",
+    metaTitle: "Siddhmantrit by Tathasstu | Energised Rudraksha & Gemstones.",
     metaDescription:
-      "Shop Energised Gemstones & Rudraksha by Abhimantrit by Tathasstu. Explore X-ray and lab certified crystal bracelets, crystal anklets, tumbles, crrystal trees and more. Shop now.",
+      "Shop Energised Gemstones & Rudraksha by Siddhmantrit by Tathasstu. Explore X-ray and lab certified crystal bracelets, crystal anklets, tumbles, crrystal trees and more. Shop now.",
   },
   shop: {
-    metaTitle: "Shop | Abhimantrit by Tathasstu",
+    metaTitle: "Shop | Siddhmantrit by Tathasstu",
     metaDescription:
       "Shop energised Rudraksha, gemstones, crystal bracelets, anklets, tumbles, trees and more — X-ray & lab certified.",
   },
   about: {
-    metaTitle: "About Us | Abhimantrit by Tathasstu",
+    metaTitle: "About Us | Siddhmantrit by Tathasstu",
     metaDescription:
-      "About Abhimantrit by Tathasstu — energised crystals and Rudraksha curated by Dr. Priyanka Singh.",
+      "About Siddhmantrit by Tathasstu — energised crystals and Rudraksha curated by Dr. Priyanka Singh.",
   },
   blog: {
-    metaTitle: "Blog | Abhimantrit by Tathasstu",
+    metaTitle: "Blog | Siddhmantrit by Tathasstu",
     metaDescription: "Guides, rituals and stories on Rudraksha, gemstones and spiritual jewellery.",
   },
   contact: {
-    metaTitle: "Contact | Abhimantrit by Tathasstu",
-    metaDescription: "Contact Abhimantrit by Tathasstu for product guidance and support.",
+    metaTitle: "Contact | Siddhmantrit by Tathasstu",
+    metaDescription: "Contact Siddhmantrit by Tathasstu for product guidance and support.",
   },
   cart: {
-    metaTitle: "Cart | Abhimantrit by Tathasstu",
-    metaDescription: "Your Abhimantrit shopping cart.",
+    metaTitle: "Cart | Siddhmantrit by Tathasstu",
+    metaDescription: "Your Siddhmantrit shopping cart.",
   },
   account: {
-    metaTitle: "Account | Abhimantrit by Tathasstu",
-    metaDescription: "Sign in to your Abhimantrit account.",
+    metaTitle: "Account | Siddhmantrit by Tathasstu",
+    metaDescription: "Sign in to your Siddhmantrit account.",
   },
   shipping: {
-    metaTitle: "Shipping Policy | Abhimantrit by Tathasstu",
-    metaDescription: "Order processing, delivery timelines, and shipping for Abhimantrit.",
+    metaTitle: "Shipping & Delivery Policy | Siddhmantrit by Tathasstu",
+    metaDescription: "Order processing, delivery timelines, and shipping for Siddhmantrit by Tathasstu.",
   },
   refund: {
-    metaTitle: "Refund Policy | Abhimantrit by Tathasstu",
-    metaDescription: "Cancellations, returns, replacements, and refunds for Abhimantrit.",
+    metaTitle: "Refund, Return & Replacement Policy | Siddhmantrit by Tathasstu",
+    metaDescription: "Cancellations, returns, replacements, and refunds for Siddhmantrit by Tathasstu.",
   },
   privacy: {
-    metaTitle: "Privacy Policy | Abhimantrit by Tathasstu",
-    metaDescription: "How Abhimantrit collects, uses, and protects your personal information.",
+    metaTitle: "Privacy Policy | Siddhmantrit by Tathasstu",
+    metaDescription: "How Siddhmantrit by Tathasstu collects, uses, and protects your personal information.",
   },
   terms: {
-    metaTitle: "Terms of Use | Abhimantrit by Tathasstu",
-    metaDescription: "Terms of use and sale for Abhimantrit by Tathasstu.",
+    metaTitle: "Terms & Conditions | Siddhmantrit by Tathasstu",
+    metaDescription: "Terms and conditions of use and sale for Siddhmantrit by Tathasstu.",
   },
   "crystal-bracelets": {
-    metaTitle: "Crystal Bracelets | Abhimantrit by Tathasstu",
+    metaTitle: "Crystal Bracelets | Siddhmantrit by Tathasstu",
     metaDescription:
-      "Shop energised Crystal Bracelets from Abhimantrit by Tathasstu — X-ray & lab certified. Explore our crystal bracelets collection and shop now.",
+      "Shop energised Crystal Bracelets from Siddhmantrit by Tathasstu — X-ray & lab certified. Explore our crystal bracelets collection and shop now.",
   },
   rudraksha: {
-    metaTitle: "Rudraksha | Abhimantrit by Tathasstu",
+    metaTitle: "Rudraksha | Siddhmantrit by Tathasstu",
     metaDescription:
-      "Shop energised Rudraksha from Abhimantrit by Tathasstu — X-ray & lab certified. Explore our rudraksha collection and shop now.",
+      "Shop energised Rudraksha from Siddhmantrit by Tathasstu — X-ray & lab certified. Explore our rudraksha collection and shop now.",
   },
   "crystal-anklets": {
-    metaTitle: "Crystal Anklets | Abhimantrit by Tathasstu",
+    metaTitle: "Crystal Anklets | Siddhmantrit by Tathasstu",
     metaDescription:
-      "Shop energised Crystal Anklets from Abhimantrit by Tathasstu — X-ray & lab certified. Explore our crystal anklets collection and shop now.",
+      "Shop energised Crystal Anklets from Siddhmantrit by Tathasstu — X-ray & lab certified. Explore our crystal anklets collection and shop now.",
   },
   tumbles: {
-    metaTitle: "Tumbles | Abhimantrit by Tathasstu",
+    metaTitle: "Tumbles | Siddhmantrit by Tathasstu",
     metaDescription:
-      "Shop energised Tumbles from Abhimantrit by Tathasstu — X-ray & lab certified. Explore our tumbles collection and shop now.",
+      "Shop energised Tumbles from Siddhmantrit by Tathasstu — X-ray & lab certified. Explore our tumbles collection and shop now.",
   },
   "crystal-trees": {
-    metaTitle: "Crystal Trees | Abhimantrit by Tathasstu",
+    metaTitle: "Crystal Trees | Siddhmantrit by Tathasstu",
     metaDescription:
-      "Shop energised Crystal Trees from Abhimantrit by Tathasstu — X-ray & lab certified. Explore our crystal trees collection and shop now.",
+      "Shop energised Crystal Trees from Siddhmantrit by Tathasstu — X-ray & lab certified. Explore our crystal trees collection and shop now.",
   },
   pyramids: {
-    metaTitle: "Pyramids | Abhimantrit by Tathasstu",
+    metaTitle: "Pyramids | Siddhmantrit by Tathasstu",
     metaDescription:
-      "Shop energised Pyramids from Abhimantrit by Tathasstu — X-ray & lab certified. Explore our pyramids collection and shop now.",
+      "Shop energised Pyramids from Siddhmantrit by Tathasstu — X-ray & lab certified. Explore our pyramids collection and shop now.",
   },
   "loose-stones": {
-    metaTitle: "Loose Stones | Abhimantrit by Tathasstu",
+    metaTitle: "Loose Stones | Siddhmantrit by Tathasstu",
     metaDescription:
-      "Shop energised Loose Stones from Abhimantrit by Tathasstu — X-ray & lab certified. Explore our loose stones collection and shop now.",
+      "Shop energised Loose Stones from Siddhmantrit by Tathasstu — X-ray & lab certified. Explore our loose stones collection and shop now.",
   },
   mala: {
-    metaTitle: "Mala | Abhimantrit by Tathasstu",
+    metaTitle: "Mala | Siddhmantrit by Tathasstu",
     metaDescription:
-      "Shop energised Mala from Abhimantrit by Tathasstu — X-ray & lab certified. Explore our mala collection and shop now.",
+      "Shop energised Mala from Siddhmantrit by Tathasstu — X-ray & lab certified. Explore our mala collection and shop now.",
   },
   "photo-frames": {
-    metaTitle: "Photo Frames | Abhimantrit by Tathasstu",
+    metaTitle: "Photo Frames | Siddhmantrit by Tathasstu",
     metaDescription:
-      "Shop energised Photo Frames from Abhimantrit by Tathasstu — X-ray & lab certified. Explore our photo frames collection and shop now.",
+      "Shop energised Photo Frames from Siddhmantrit by Tathasstu — X-ray & lab certified. Explore our photo frames collection and shop now.",
   },
 };
 
@@ -127,7 +127,7 @@ export async function buildPageMetadata(pageKey: string, path?: string): Promise
     openGraph: {
       title,
       description,
-      siteName: "Abhimantrit by Tathasstu",
+      siteName: "Siddhmantrit by Tathasstu",
       type: "website",
       url: path ? `${getSiteUrl()}${path}` : getSiteUrl(),
     },

@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 
 function whatsappHref() {
   const digits = String(BUSINESS.whatsapp || BUSINESS.phone || "").replace(/\D/g, "");
-  const text = encodeURIComponent("Hi Abhimantrit, I need help choosing a product.");
+  const text = encodeURIComponent("Hi Siddhmantrit, I need help choosing a product.");
   return digits ? `https://wa.me/${digits}?text=${text}` : "https://wa.me/";
 }
 

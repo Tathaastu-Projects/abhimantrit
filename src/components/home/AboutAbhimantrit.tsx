@@ -70,7 +70,7 @@ const FEATURES: AboutFeature[] = [
   },
   {
     id: "ritual",
-    title: "Abhimantrit",
+    title: "Siddhmantrit",
     description: "Each piece is energised through traditional Vedic rituals with care and intention.",
     icon: "ritual",
   },
@@ -88,7 +88,7 @@ const FEATURES: AboutFeature[] = [
   },
 ];
 
-/** About Abhimantrit — heading on top, compact list + smaller media below. Hover a point to swap media. */
+/** About Siddhmantrit — heading on top, compact list + smaller media below. Hover a point to swap media. */
 export function AboutAbhimantrit({ about }: { about?: AboutSection | null }) {
   const source = about;
 
@@ -116,7 +116,7 @@ export function AboutAbhimantrit({ about }: { about?: AboutSection | null }) {
         {/* Heading + text on top */}
         <div className="max-w-3xl" onMouseEnter={() => setActiveId("")}>
           <h2 className="font-display text-[1.55rem] font-semibold tracking-[-0.02em] text-forest md:text-[1.85rem] lg:text-[2.05rem] lg:leading-[1.2]">
-            How Abhimantrit Elevates Your Life
+            How Siddhmantrit Elevates Your Life
           </h2>
           <p className="mt-2.5 max-w-2xl text-[12px] font-medium leading-relaxed text-[#5c5752] md:text-[13.5px]">
             {ELEVATE_POINTS.join(" · ")}
@@ -189,7 +189,7 @@ export function AboutAbhimantrit({ about }: { about?: AboutSection | null }) {
                   playing={!activeId}
                 />
               ) : baseImg ? (
-                <StageImage src={baseImg} alt="About Abhimantrit" base />
+                <StageImage src={baseImg} alt="About Siddhmantrit" base />
               ) : null}
 
               {features.map((item) => {
@@ -247,7 +247,7 @@ function StageImage({
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}
-      alt={alt || "About Abhimantrit"}
+      alt={alt || "About Siddhmantrit"}
       data-about-image={aboutId}
       className={className}
       loading={base ? "eager" : "lazy"}

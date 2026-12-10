@@ -240,7 +240,7 @@ export function ScreenToSpace({ section }: ScreenToSpaceProps) {
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
 
-  const title = "Unlock Your Destiny With Abhimantrit Products";
+  const title = "Unlock Your Destiny With Siddhmantrit Products";
   const subtitle = section?.subtitle || "";
   const items = (section?.items || []).filter((item) => item.isActive !== false);
   const isActive = !(section && section.isActive === false);

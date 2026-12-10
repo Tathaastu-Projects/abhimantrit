@@ -1,23 +1,34 @@
 import Link from "next/link";
 import { LegalPage } from "@/components/legal/LegalPage";
-import { BUSINESS, supportEmail } from "@/lib/business";
-import { CompanyContactBlock } from "@/components/legal/CompanyContactBlock";
+import { businessAddressText, supportEmail, supportPhone } from "@/lib/business";
 import { buildPageMetadata } from "@/lib/seo";
 
+const BRAND = "Siddhmantrit by Tathasstu";
+
 export async function generateMetadata() {
-  return buildPageMetadata("shipping");
+  const meta = await buildPageMetadata("shipping");
+  const title = `Shipping & Delivery Policy | ${BRAND}`;
+  const description = `Order processing, delivery timelines, and shipping for ${BRAND}.`;
+  return {
+    ...meta,
+    title: { absolute: title },
+    description,
+    openGraph: { ...meta.openGraph, title, description, siteName: BRAND },
+    twitter: { ...meta.twitter, title, description },
+  };
 }
 
 export default function ShippingPolicyPage() {
   const email = supportEmail();
+  const phone = supportPhone();
 
   return (
-    <LegalPage title="Shipping & Delivery Policy" updated="13 October 2026">
+    <LegalPage title="Shipping & Delivery Policy" updated="10 December 2026" brand={BRAND}>
       <p>
-        At <strong>{BUSINESS.displayName}</strong>, we take care to prepare and package
-        your spiritual products with devotion and attention. Every product offered as Abhimantrit is
-        pre-energised through sacred practices and positive intentions before being dispatched, so it
-        reaches you ready to be part of your spiritual journey.
+        At <strong>{BRAND}</strong>, we take care to prepare and package your spiritual products with
+        devotion and attention. Every product offered as Siddhmantrit is pre-energised through sacred
+        practices and positive intentions before being dispatched, so it reaches you ready to be part of
+        your spiritual journey.
       </p>
       <p>
         This Shipping &amp; Delivery Policy explains how we process, ship and deliver orders placed
@@ -117,7 +128,7 @@ export default function ShippingPolicyPage() {
         details are accurate and complete when placing your order.
       </p>
       <p>
-        {BUSINESS.displayName} cannot guarantee successful delivery where an order
+        {BRAND} cannot guarantee successful delivery where an order
         contains incorrect or incomplete information supplied by the customer. If you notice an error,
         contact us as soon as possible.
       </p>
@@ -193,10 +204,10 @@ export default function ShippingPolicyPage() {
       </p>
       <p>Please refer to the relevant product listing for specific product details and care instructions.</p>
 
-      <h2>9. Abhimantrit Product Preparation</h2>
+      <h2>9. Siddhmantrit Product Preparation</h2>
       <p>
-        Products identified as Abhimantrit are pre-energised through the sacred practices followed by
-        {BUSINESS.displayName} before dispatch.
+        Products identified as Siddhmantrit are pre-energised through the sacred practices followed by{" "}
+        {BRAND} before dispatch.
       </p>
       <p>
         Shipping and delivery do not include a separate energisation ritual unless explicitly stated
@@ -239,9 +250,32 @@ export default function ShippingPolicyPage() {
         clearance or local delivery procedures.
       </p>
 
-      <h2>12. Company &amp; Contact Us</h2>
+      <h2>12. Contact Us</h2>
       <p>For questions about shipping, tracking or delivery, please contact:</p>
-      <CompanyContactBlock />
+      <p>
+        Siddhmantrit is a subsidiary of THRIVELABS TECH PRIVATE LIMITED and operates within its group
+        of companies, offering astrology, spiritual guidance, and holistic healing services through its
+        platform.
+      </p>
+      <ul>
+        <li>
+          <strong>Brand:</strong> {BRAND}
+        </li>
+        <li>
+          <strong>Website:</strong> <Link href="/">this website</Link>
+        </li>
+        <li>
+          <strong>Email:</strong> <a href={`mailto:${email}`}>{email}</a>
+        </li>
+        {phone ? (
+          <li>
+            <strong>Phone/WhatsApp:</strong> <a href={`tel:${phone.replace(/\s/g, "")}`}>{phone}</a>
+          </li>
+        ) : null}
+        <li>
+          <strong>Business address:</strong> {businessAddressText()}
+        </li>
+      </ul>
       <p>
         Please include your order number in your communication so that we can assist you more
         efficiently. You can also use <Link href="/contact">Contact Us</Link>.
@@ -249,7 +283,7 @@ export default function ShippingPolicyPage() {
 
       <h2>13. Policy Updates</h2>
       <p>
-        {BUSINESS.displayName} may update this Shipping &amp; Delivery Policy from time
+        {BRAND} may update this Shipping &amp; Delivery Policy from time
         to time. Any updated version will be published on our website with its revised effective
         date. Changes will not remove rights that customers are entitled to under applicable law.
       </p>

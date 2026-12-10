@@ -15,7 +15,7 @@ function toSlide(banner: StoreBanner): HeroSlide | null {
       : "/shop";
   return {
     src: resolveBannerUrl(banner.imageUrl),
-    alt: line1 || line2 || "Abhimantrit banner",
+    alt: line1 || line2 || "Siddhmantrit banner",
     title: [line1, line2],
     subtitle: banner.subtitle?.trim() || "",
     cta: banner.ctaLabel ? banner.ctaLabel.trim() : "",

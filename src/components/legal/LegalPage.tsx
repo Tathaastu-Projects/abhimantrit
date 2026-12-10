@@ -4,14 +4,16 @@ import { BUSINESS } from "@/lib/business";
 type Props = {
   title: string;
   updated?: string;
+  /** Shown above the title. Defaults to the store display name. */
+  brand?: string;
   children: ReactNode;
 };
 
-export function LegalPage({ title, updated = "September 2026", children }: Props) {
+export function LegalPage({ title, updated = "September 2026", brand, children }: Props) {
   return (
     <article className="container-pad max-w-3xl py-14 md:py-16">
       <p className="text-xs font-semibold uppercase tracking-[0.16em] text-forest/70">
-        {BUSINESS.displayName}
+        {brand || BUSINESS.displayName}
       </p>
       <h1 className="mt-2 font-display text-4xl text-ink md:text-5xl">{title}</h1>
       <p className="mt-3 text-sm text-ink-soft">Last updated: {updated}</p>

@@ -193,6 +193,78 @@ export type StoreCustomer = {
   createdAt?: string;
 };
 
+export type StoreOrderItem = {
+  productId?: string;
+  slug?: string;
+  title?: string;
+  image?: string;
+  variantId?: string | null;
+  variantLabel?: string;
+  sku?: string;
+  quantity?: number;
+  unitMrp?: number;
+  unitSalePrice?: number;
+  lineTotal?: number;
+};
+
+export type StoreOrder = {
+  _id: string;
+  orderNumber: string;
+  status: string;
+  paymentMethod?: string;
+  paymentStatus?: string;
+  pricing?: {
+    subtotal?: number;
+    discount?: number;
+    shipping?: number;
+    total?: number;
+  };
+  items?: StoreOrderItem[];
+  shippingAddress?: {
+    line1?: string;
+    line2?: string;
+    city?: string;
+    state?: string;
+    pincode?: string;
+    country?: string;
+  };
+  customer?: { name?: string; phone?: string; email?: string };
+  createdAt?: string;
+  updatedAt?: string;
+  deliveredAt?: string;
+};
+
+export type StoreReturnType = "return" | "replace";
+export type StoreReturnReason =
+  | "damaged"
+  | "defective"
+  | "incorrect"
+  | "missing"
+  | "other";
+export type StoreReturnStatus =
+  | "pending"
+  | "reviewing"
+  | "approved"
+  | "rejected"
+  | "completed";
+
+export type StoreReturnRequest = {
+  id: string;
+  type: StoreReturnType;
+  reason: StoreReturnReason;
+  status: StoreReturnStatus;
+  orderId: string;
+  orderNumber: string;
+  productId: string;
+  productTitle: string;
+  variantLabel?: string;
+  quantity: number;
+  notes?: string;
+  adminNote?: string;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
 export type StoreReview = {
   _id: string;
   productSlug: string;
@@ -437,7 +509,7 @@ export type HomeContent = {
       playbackUrl?: string;
     }[];
   };
-  /** Four circular steps after 3D explorer (Admin → Home Page → How Abhimantrit) */
+  /** Four circular steps after 3D explorer (Admin → Home Page → How Siddhmantrit) */
   howAbhimantrit?: {
     enabled?: boolean;
     title?: string;

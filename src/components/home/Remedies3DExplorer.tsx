@@ -33,7 +33,7 @@ export function Remedies3DExplorer() {
         <div className="overflow-hidden rounded-[16px] border border-black/5 bg-[#12151a] shadow-[0_12px_32px_rgba(15,20,25,0.14)] md:rounded-[18px]">
           {near ? (
             <iframe
-              title="Abhimantrit 3D remedies explorer"
+              title="Siddhmantrit 3D remedies explorer"
               src="/3d/index.html"
               className="remedies-3d-frame block w-full border-0 bg-[#12151a]"
               loading="lazy"

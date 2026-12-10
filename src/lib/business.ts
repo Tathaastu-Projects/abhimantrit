@@ -4,9 +4,9 @@
  */
 export const BUSINESS = {
   /** Short brand name */
-  brandName: "Abhimantrit",
+  brandName: "Siddhmantrit",
   /** Public display name on policies / share title */
-  displayName: "Abhimantrit by Tathasstu",
+  displayName: "Siddhmantrit by Tathasstu",
   /** Parent / group company */
   parentCompany: "THRIVELABS TECH PRIVATE LIMITED",
   /** Legal entity name */
@@ -14,7 +14,7 @@ export const BUSINESS = {
   founder: "Dr. Priyanka Singh",
   tagline: "Sacred Rudraksha, gemstones, crystals & spiritual jewellery",
   companyAbout:
-    "Abhimantrit is a subsidiary of THRIVELABS TECH PRIVATE LIMITED and operates within its group of companies, offering astrology, spiritual guidance, and holistic healing services through its platform.",
+    "Siddhmantrit is a subsidiary of THRIVELABS TECH PRIVATE LIMITED and operates within its group of companies, offering astrology, spiritual guidance, and holistic healing services through its platform.",
   email: "care@tathasstu.com",
   phone: "+91-9756303737",
   /** Digits with country code for wa.me (no + or spaces). */

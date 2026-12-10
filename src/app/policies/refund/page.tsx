@@ -1,23 +1,33 @@
 import Link from "next/link";
 import { LegalPage } from "@/components/legal/LegalPage";
-import { BUSINESS, supportEmail } from "@/lib/business";
-import { CompanyContactBlock } from "@/components/legal/CompanyContactBlock";
+import { businessAddressText, supportEmail, supportPhone } from "@/lib/business";
 import { buildPageMetadata } from "@/lib/seo";
 
+const BRAND = "Siddhmantrit by Tathasstu";
+
 export async function generateMetadata() {
-  return buildPageMetadata("refund");
+  const meta = await buildPageMetadata("refund");
+  const title = `Refund, Return & Replacement Policy | ${BRAND}`;
+  const description = `Cancellations, returns, replacements, and refunds for ${BRAND}.`;
+  return {
+    ...meta,
+    title: { absolute: title },
+    description,
+    openGraph: { ...meta.openGraph, title, description, siteName: BRAND },
+    twitter: { ...meta.twitter, title, description },
+  };
 }
 
 export default function RefundPolicyPage() {
   const email = supportEmail();
+  const phone = supportPhone();
 
   return (
-    <LegalPage title="Refund, Return & Replacement Policy" updated="13 October 2026">
+    <LegalPage title="Refund, Return & Replacement Policy" updated="10 December 2026" brand={BRAND}>
       <p>
-        At <strong>{BUSINESS.displayName}</strong>, we strive to provide a smooth and
-        reliable shopping experience. Every product is selected and prepared with care, and our
-        products are abhimantrit (pre-energised) through sacred practices and positive intentions
-        before being shipped.
+        At <strong>{BRAND}</strong>, we strive to provide a smooth and reliable shopping experience.
+        Every product is selected and prepared with care, and our products are Siddhmantrit
+        (pre-energised) through sacred practices and positive intentions before being shipped.
       </p>
       <p>
         This Refund, Return &amp; Replacement Policy explains the circumstances under which customers
@@ -84,7 +94,7 @@ export default function RefundPolicyPage() {
         materially misrepresented or otherwise eligible for a remedy under applicable law.
       </p>
       <p>
-        The fact that a product has been abhimantrit or pre-energised does not, by itself, remove any
+        The fact that a product has been Siddhmantrit or pre-energised does not, by itself, remove any
         applicable consumer rights.
       </p>
 
@@ -172,9 +182,9 @@ export default function RefundPolicyPage() {
         Nothing in this section limits any cancellation or refund rights provided by law.
       </p>
 
-      <h2>7. Refund Eligibility for Abhimantrit Products</h2>
+      <h2>7. Refund Eligibility for Siddhmantrit Products</h2>
       <p>
-        Our products are prepared and abhimantrit through sacred practices and positive intentions
+        Our products are prepared and Siddhmantrit through sacred practices and positive intentions
         before shipping.
       </p>
       <p>
@@ -307,7 +317,7 @@ export default function RefundPolicyPage() {
 
       <h2>14. Changes to This Policy</h2>
       <p>
-        {BUSINESS.displayName} may update this policy to reflect changes in our products,
+        {BRAND} may update this policy to reflect changes in our products,
         order processing procedures, return arrangements or applicable laws.
       </p>
       <p>The revised policy will be published on this page with an updated “Last Updated” date.</p>
@@ -319,7 +329,33 @@ export default function RefundPolicyPage() {
 
       <h2>15. Company &amp; Contact Us</h2>
       <p>For questions about cancellations, returns, replacements or refunds, please contact us:</p>
-      <CompanyContactBlock />
+      <p>
+        Siddhmantrit is a subsidiary of THRIVELABS TECH PRIVATE LIMITED and operates within its group
+        of companies, offering astrology, spiritual guidance, and holistic healing services through its
+        platform.
+      </p>
+      <ul>
+        <li>
+          <strong>Brand:</strong> {BRAND}
+        </li>
+        <li>
+          <strong>Legal entity:</strong> THRIVELABS TECH PRIVATE LIMITED
+        </li>
+        <li>
+          <strong>Website:</strong> <Link href="/">this website</Link>
+        </li>
+        <li>
+          <strong>Email:</strong> <a href={`mailto:${email}`}>{email}</a>
+        </li>
+        {phone ? (
+          <li>
+            <strong>Mobile:</strong> <a href={`tel:${phone.replace(/\s/g, "")}`}>{phone}</a>
+          </li>
+        ) : null}
+        <li>
+          <strong>Business address:</strong> {businessAddressText()}
+        </li>
+      </ul>
       <p>
         We will review your request and respond in accordance with this policy and applicable law.
         Shipping questions are covered in our{" "}

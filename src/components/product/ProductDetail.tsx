@@ -282,7 +282,9 @@ export function ProductDetail({
                   You save {formatINR(savings)} ({off}%)
                 </p>
               ) : null}
-              <p className="mt-1 text-[11px] text-ink-soft">Inclusive of all taxes · Secure checkout</p>
+              <p className="mt-1 text-[11px] text-ink-soft">
+                Price includes GST and delivery. No extra charges.
+              </p>
             </div>
 
             {activeVariants.length ? (

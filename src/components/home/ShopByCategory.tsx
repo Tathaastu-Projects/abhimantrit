@@ -49,7 +49,7 @@ export function ShopByCategory({ tiles }: { tiles?: CategoryTile[] }) {
   return (
     <section id="shop-by-category" className="bg-[#f6efe4] py-6 md:py-8">
       <h2 className="text-center font-display text-[1.7rem] font-medium tracking-[-0.02em] text-[#1c1c1c] md:text-[2rem]">
-        Shop Abhimantrit Collection
+        Shop Siddhmantrit Collection
       </h2>
 
       <div className="category-mosaic mt-5 hidden w-full overflow-hidden md:grid md:mt-6">

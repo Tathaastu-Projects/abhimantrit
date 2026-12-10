@@ -21,7 +21,7 @@ export function HeroTicker({ phrases }: { phrases?: string[] }) {
       : DEFAULT_PHRASES;
 
   return (
-    <section className="hero-ticker py-3" aria-label="Abhimantrit highlights">
+    <section className="hero-ticker py-3" aria-label="Siddhmantrit highlights">
       <SeamlessMarquee
         items={items}
         durationSec={85}

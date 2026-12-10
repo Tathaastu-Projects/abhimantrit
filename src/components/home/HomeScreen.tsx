@@ -62,7 +62,7 @@ export function HomeScreen({ initialAbove, initialBelow, initialMeta }: Props) {
       <HomeVideoHero
         hero={above.homeHeroVideo}
         logoSrc={resolveBannerUrl(meta?.logoUrl) || ""}
-        brandName="Abhimantrit"
+        brandName="Siddhmantrit"
       />
       <HomeTrustBar />
       <div id="home-after-video" className="home-after-video">

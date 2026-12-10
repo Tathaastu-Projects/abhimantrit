@@ -343,12 +343,12 @@ function SiteHeaderShell({
             >
               <MenuIcon />
             </button>
-            <Link href="/" prefetch className="shrink-0" aria-label="Abhimantrit home">
+            <Link href="/" prefetch className="shrink-0" aria-label="Siddhmantrit home">
               {logoSrc ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={logoSrc}
-                  alt="Abhimantrit"
+                  alt="Siddhmantrit"
                   width={200}
                   height={56}
                   fetchPriority="high"
@@ -365,7 +365,7 @@ function SiteHeaderShell({
                     transparent ? "text-white" : "text-forest",
                   )}
                 >
-                  Abhimantrit
+                  Siddhmantrit
                 </span>
               )}
             </Link>

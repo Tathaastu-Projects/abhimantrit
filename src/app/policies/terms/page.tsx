@@ -1,32 +1,44 @@
 import Link from "next/link";
 import { LegalPage } from "@/components/legal/LegalPage";
-import { BUSINESS } from "@/lib/business";
-import { CompanyContactBlock } from "@/components/legal/CompanyContactBlock";
+import { businessAddressText, supportEmail, supportPhone } from "@/lib/business";
 import { buildPageMetadata } from "@/lib/seo";
 
+const BRAND = "Siddhmantrit by Tathasstu";
+
 export async function generateMetadata() {
-  return buildPageMetadata("terms");
+  const meta = await buildPageMetadata("terms");
+  const title = `Terms & Conditions | ${BRAND}`;
+  const description = `Terms and conditions of use and sale for ${BRAND}.`;
+  return {
+    ...meta,
+    title: { absolute: title },
+    description,
+    openGraph: { ...meta.openGraph, title, description, siteName: BRAND },
+    twitter: { ...meta.twitter, title, description },
+  };
 }
 
 export default function TermsPage() {
+  const email = supportEmail();
+  const phone = supportPhone();
 
   return (
-    <LegalPage title="Terms & Conditions" updated="13 October 2026">
+    <LegalPage title="Terms & Conditions" updated="10 December 2026" brand={BRAND}>
       <p>
-        Welcome to <strong>{BUSINESS.displayName}</strong>. These Terms &amp;
+        Welcome to <strong>{BRAND}</strong>. These Terms &amp;
         Conditions (“Terms”) govern your access to and use of our website and your purchase of
         products and related services offered through it.
       </p>
       <p>
-        {BUSINESS.displayName} offers spiritual products, including crystals,
+        {BRAND} offers spiritual products, including crystals,
         bracelets, anklets, malas, rudraksha, pyramids, spiritual frames, crystal trees, loose
-        stones and other spiritual accessories. Our products are prepared and abhimantrit
+        stones and other spiritual accessories. Our products are prepared and Siddhmantrit
         (pre-energised) through sacred practices and positive intentions before being shipped to
         customers.
       </p>
       <p>
-        Throughout these Terms, “Abhimantrit”, “we”, “our” and “us” refer to Abhimantrit by{" "}
-        {BUSINESS.brandName} and its relevant operating entity. “You” and “your” refer to any
+        Throughout these Terms, “Siddhmantrit”, “we”, “our” and “us” refer to {BRAND} and its
+        relevant operating entity. “You” and “your” refer to any
         individual accessing our website or purchasing our products.
       </p>
       <p>
@@ -58,7 +70,7 @@ export default function TermsPage() {
 
       <h2>2. Our Products</h2>
       <p>
-        {BUSINESS.displayName} offers spiritual products intended for personal use,
+        {BRAND} offers spiritual products intended for personal use,
         gifting, spiritual practices and related purposes.
       </p>
       <p>Our product range may include:</p>
@@ -91,10 +103,10 @@ export default function TermsPage() {
         other available details before placing an order.
       </p>
 
-      <h2>3. Abhimantrit Products and Spiritual Significance</h2>
+      <h2>3. Siddhmantrit Products and Spiritual Significance</h2>
       <p>
-        A defining feature of {BUSINESS.displayName} is that our products are
-        abhimantrit, meaning they are prepared and pre-energised through sacred practices and
+        A defining feature of {BRAND} is that our products are Siddhmantrit, meaning they are
+        prepared and pre-energised through sacred practices and
         positive intentions before shipping.
       </p>
       <p>
@@ -122,7 +134,7 @@ export default function TermsPage() {
         </li>
       </ul>
       <p>
-        Our abhimantrit preparation process reflects the spiritual practices and intentions
+        Our Siddhmantrit preparation process reflects the spiritual practices and intentions
         associated with our brand. It does not constitute a promise of scientifically established
         effects or guaranteed outcomes.
       </p>
@@ -232,7 +244,7 @@ export default function TermsPage() {
         the recipient’s name, address, postal code and contact number.
       </p>
       <p>
-        {BUSINESS.displayName} will not be responsible for delays caused by incorrect or
+        {BRAND} will not be responsible for delays caused by incorrect or
         incomplete delivery information supplied by the customer, although we will make reasonable
         efforts to assist with delivery-related issues.
       </p>
@@ -323,10 +335,10 @@ export default function TermsPage() {
       <p>
         All website content, including text, product descriptions, photographs, graphics, logos,
         illustrations, videos, original designs and other creative materials, is owned by or licensed
-        to {BUSINESS.displayName}, unless otherwise indicated.
+        to {BRAND}, unless otherwise indicated.
       </p>
       <p>
-        The {BUSINESS.displayName} name, branding, logos and associated creative assets
+        The {BRAND} name, branding, logos and associated creative assets
         may not be copied, reproduced, modified, distributed or commercially used without prior
         written authorisation from the relevant rights holder, except where permitted by law.
       </p>
@@ -372,7 +384,7 @@ export default function TermsPage() {
 
       <h2>15. Limitation of Liability</h2>
       <p>
-        To the extent permitted by applicable law, {BUSINESS.displayName} will not be
+        To the extent permitted by applicable law, {BRAND} will not be
         responsible for indirect or consequential losses arising from the use or inability to use our
         website or from reliance on general spiritual descriptions of our products.
       </p>
@@ -436,7 +448,33 @@ export default function TermsPage() {
         If you have questions, concerns or requests relating to these Terms, our products or an
         order, please contact us using the details below.
       </p>
-      <CompanyContactBlock />
+      <p>
+        Siddhmantrit is a subsidiary of THRIVELABS TECH PRIVATE LIMITED and operates within its group
+        of companies, offering astrology, spiritual guidance, and holistic healing services through its
+        platform.
+      </p>
+      <ul>
+        <li>
+          <strong>Brand:</strong> {BRAND}
+        </li>
+        <li>
+          <strong>Legal entity:</strong> THRIVELABS TECH PRIVATE LIMITED
+        </li>
+        <li>
+          <strong>Website:</strong> <Link href="/">this website</Link>
+        </li>
+        <li>
+          <strong>Email:</strong> <a href={`mailto:${email}`}>{email}</a>
+        </li>
+        {phone ? (
+          <li>
+            <strong>Mobile:</strong> <a href={`tel:${phone.replace(/\s/g, "")}`}>{phone}</a>
+          </li>
+        ) : null}
+        <li>
+          <strong>Business address:</strong> {businessAddressText()}
+        </li>
+      </ul>
       <p>
         We will make reasonable efforts to address your enquiry and respond in accordance with
         applicable law. You can also use our <Link href="/contact">Contact Us</Link> page.

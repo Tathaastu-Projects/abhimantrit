@@ -1,27 +1,38 @@
 import Link from "next/link";
 import { LegalPage } from "@/components/legal/LegalPage";
-import { BUSINESS } from "@/lib/business";
-import { CompanyContactBlock } from "@/components/legal/CompanyContactBlock";
+import { businessAddressText, supportEmail, supportPhone } from "@/lib/business";
 import { buildPageMetadata } from "@/lib/seo";
 
+const BRAND = "Siddhmantrit by Tathasstu";
+
 export async function generateMetadata() {
-  return buildPageMetadata("privacy");
+  const meta = await buildPageMetadata("privacy");
+  const title = `Privacy Policy | ${BRAND}`;
+  const description = `How ${BRAND} collects, uses, and protects your personal information.`;
+  return {
+    ...meta,
+    title: { absolute: title },
+    description,
+    openGraph: { ...meta.openGraph, title, description, siteName: BRAND },
+    twitter: { ...meta.twitter, title, description },
+  };
 }
 
 export default function PrivacyPolicyPage() {
+  const email = supportEmail();
+  const phone = supportPhone();
 
   return (
-    <LegalPage title="Privacy Policy" updated="13 October 2026">
+    <LegalPage title="Privacy Policy" updated="10 December 2026" brand={BRAND}>
       <p>
-        At <strong>{BUSINESS.displayName}</strong> (“we”, “our” or “us”), we value your
-        trust and are committed to protecting your personal information. This Privacy Policy
-        explains how we collect, use, store and protect your information when you visit our website,
-        browse our products, place an order, contact us or use any of our services.
+        At <strong>{BRAND}</strong> (“we”, “our” or “us”), we value your trust and are committed to
+        protecting your personal information. This Privacy Policy explains how we collect, use, store
+        and protect your information when you visit our website, browse our products, place an order,
+        contact us or use any of our services.
       </p>
       <p>
-        {BUSINESS.displayName} offers spiritual products that are prepared and
-        abhimantrit (energised) through sacred practices and positive intentions before being shipped
-        to customers.
+        {BRAND} offers spiritual products that are prepared and Siddhmantrit (energised) through sacred
+        practices and positive intentions before being shipped to customers.
       </p>
       <p>
         By accessing our website or placing an order, you acknowledge that you have read this
@@ -191,7 +202,7 @@ export default function PrivacyPolicyPage() {
       </p>
       <p>
         These third parties operate independently and may have their own privacy policies and data
-        handling practices. {BUSINESS.displayName} does not control the privacy
+        handling practices. {BRAND} does not control the privacy
         practices or security measures of independent third-party websites.
       </p>
       <p>
@@ -303,7 +314,33 @@ export default function PrivacyPolicyPage() {
         If you have any questions, concerns or requests regarding this Privacy Policy or the handling
         of your personal information, please contact us:
       </p>
-      <CompanyContactBlock />
+      <p>
+        Siddhmantrit is a subsidiary of THRIVELABS TECH PRIVATE LIMITED and operates within its group
+        of companies, offering astrology, spiritual guidance, and holistic healing services through its
+        platform.
+      </p>
+      <ul>
+        <li>
+          <strong>Brand:</strong> {BRAND}
+        </li>
+        <li>
+          <strong>Legal entity:</strong> THRIVELABS TECH PRIVATE LIMITED
+        </li>
+        <li>
+          <strong>Website:</strong> <Link href="/">this website</Link>
+        </li>
+        <li>
+          <strong>Email:</strong> <a href={`mailto:${email}`}>{email}</a>
+        </li>
+        {phone ? (
+          <li>
+            <strong>Mobile:</strong> <a href={`tel:${phone.replace(/\s/g, "")}`}>{phone}</a>
+          </li>
+        ) : null}
+        <li>
+          <strong>Business address:</strong> {businessAddressText()}
+        </li>
+      </ul>
       <p>
         We will review and respond to privacy-related enquiries in accordance with applicable law.
         You can also reach us through <Link href="/contact">Contact Us</Link>.

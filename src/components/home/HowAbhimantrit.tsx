@@ -18,7 +18,7 @@ export type HowAbhimantritSection = {
 export function HowAbhimantrit({ section }: { section?: HowAbhimantritSection | null }) {
   if (section && section.enabled === false) return null;
 
-  const title = section?.title?.trim() || "How Abhimantrit";
+  const title = section?.title?.trim() || "How Siddhmantrit";
   const steps = (section?.steps || []).filter((step) => step?.image || step?.title);
   if (!steps.length) return null;
 

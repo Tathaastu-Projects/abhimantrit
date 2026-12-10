@@ -20,7 +20,7 @@ export function ExpertGuidance({ imageUrl }: Props) {
             <div className="relative aspect-[1024/719] w-full">
               <Image
                 src={src}
-                alt="Talk to Abhimantrit experts — astrology, Vastu, tarot and more"
+                alt="Talk to Siddhmantrit experts — astrology, Vastu, tarot and more"
                 fill
                 priority
                 unoptimized

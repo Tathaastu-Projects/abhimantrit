@@ -1,4 +1,4 @@
-/** Tracking IDs for Abhimantrit storefront (Meta + Google). */
+/** Tracking IDs for Siddhmantrit storefront (Meta + Google). */
 
 export const META_PIXEL_ID = "944237025082108";
 export const GA_MEASUREMENT_ID = "G-DX8HY2BPPQ";

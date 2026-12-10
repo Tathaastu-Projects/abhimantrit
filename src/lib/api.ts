@@ -11,7 +11,11 @@ import type {
   StoreCustomer,
   StoreMenu,
   StoreMeta,
+  StoreOrder,
   StoreProduct,
+  StoreReturnReason,
+  StoreReturnRequest,
+  StoreReturnType,
   StoreReview,
   WishlistItem,
 } from "@/types/product";
@@ -44,6 +48,18 @@ function toQuery(params?: Record<string, string | number | boolean | undefined |
   });
   const s = q.toString();
   return s ? `?${s}` : "";
+}
+
+/** Store copy saved before the rename still says Abhimantrit. Show Siddhmantrit. */
+function showBrand<T>(value: T): T {
+  if (typeof value === "string") return value.replaceAll("Abhimantrit", "Siddhmantrit") as T;
+  if (Array.isArray(value)) return value.map((item) => showBrand(item)) as T;
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value)) out[key] = showBrand(item);
+    return out as T;
+  }
+  return value;
 }
 
 async function apiFetch<T>(path: string, init?: RequestInit, auth?: AuthOpts): Promise<T> {
@@ -90,7 +106,7 @@ async function apiFetch<T>(path: string, init?: RequestInit, auth?: AuthOpts): P
     throw new Error(message);
   }
 
-  return body as T;
+  return showBrand(body) as T;
 }
 
 export function getApiBase() {
@@ -408,7 +424,32 @@ export async function getMe(token: string) {
 }
 
 export async function getMyOrders(token: string) {
-  return apiFetch<ApiResult<unknown[]>>("/api/store/auth/orders", undefined, { token });
+  return apiFetch<ApiResult<StoreOrder[]>>("/api/store/auth/orders", undefined, { token });
+}
+
+export async function getMyReturns(token: string) {
+  return apiFetch<ApiResult<StoreReturnRequest[]>>("/api/store/auth/returns", undefined, {
+    token,
+  });
+}
+
+export async function createReturnRequest(
+  token: string,
+  payload: {
+    type: StoreReturnType;
+    reason: StoreReturnReason;
+    orderId?: string;
+    orderNumber?: string;
+    productId?: string;
+    quantity?: number;
+    notes?: string;
+  },
+) {
+  return apiFetch<ApiResult<StoreReturnRequest>>(
+    "/api/store/auth/returns",
+    { method: "POST", body: JSON.stringify(payload) },
+    { token },
+  );
 }
 
 export async function getWishlist(auth: AuthOpts) {
@@ -441,6 +482,7 @@ export type StoreCartItem = {
   variantLabel?: string;
   unitSalePrice: number;
   unitMrp: number;
+  gstPercent?: number;
   qty: number;
   maxQty?: number;
 };
@@ -538,6 +580,7 @@ export type StoreOrderResult = {
     subtotal: number;
     shipping?: number;
     discount?: number;
+    gst?: number;
     total: number;
   };
   items: unknown[];

@@ -119,7 +119,9 @@ export default function CartPage() {
             <span className="text-ink-soft">Subtotal</span>
             <span className="font-semibold">{formatINR(subtotal())}</span>
           </div>
-          <p className="mt-2 text-xs text-ink-soft">Shipping calculated at checkout. COD available.</p>
+          <p className="mt-2 text-xs text-ink-soft">
+            GST and delivery are included in the price. No extra charge at checkout.
+          </p>
           <button type="button" onClick={goCheckout} className="btn btn-primary mt-6 w-full">
             Proceed to checkout
           </button>

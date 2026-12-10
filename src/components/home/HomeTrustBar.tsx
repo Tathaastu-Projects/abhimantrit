@@ -28,7 +28,7 @@ const TRUST_ITEMS = [
 /** Trust cards — shown directly under the video hero, before image banners */
 export function HomeTrustBar() {
   return (
-    <section className="bg-[#f7f1e8]" aria-label="Why Abhimantrit">
+    <section className="bg-[#f7f1e8]" aria-label="Why Siddhmantrit">
       <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-3 px-4 py-5 sm:grid-cols-2 sm:gap-4 sm:px-6 md:grid-cols-4 md:px-8 md:py-5 lg:px-10">
         {TRUST_ITEMS.map((item) => (
           <article
