@@ -13,6 +13,7 @@ import { RichHtml } from "@/components/product/RichHtml";
 import { FaqAccordion } from "@/components/home/FaqAccordion";
 import { PincodeCheck } from "@/components/product/PincodeCheck";
 import { ProductInfoAccordion } from "@/components/product/ProductInfoAccordion";
+import { ProductAPlus } from "@/components/product/ProductAPlus";
 import { cn } from "@/lib/cn";
 import { stripHtml } from "@/lib/richText";
 import { formatINR } from "@/lib/format";
@@ -381,6 +382,8 @@ export function ProductDetail({
           </div>
         </div>
       </div>
+
+      <ProductAPlus modules={product.aPlusModules} productTitle={product.title} />
 
       <section className="w-full border-y border-[var(--border)] bg-[#f7f4ef]">
         <div className="mx-auto grid w-full max-w-6xl items-start gap-5 px-3 py-5 sm:px-4 md:grid-cols-2 md:gap-6 md:px-5 md:py-6 lg:px-6">

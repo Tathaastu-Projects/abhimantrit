@@ -70,6 +70,27 @@ export type ProductContentSections = {
   returnExchange?: string;
 };
 
+/** Per-product Amazon-style A+ modules (Admin → Products → A+ Content). */
+export type APlusModuleType = "banner" | "imageText" | "features" | "benefitGrid";
+
+export type APlusModuleItem = {
+  imageUrl?: string;
+  title?: string;
+  body?: string;
+};
+
+export type APlusModule = {
+  id: string;
+  type: APlusModuleType;
+  title?: string;
+  subtitle?: string;
+  body?: string;
+  imageUrl?: string;
+  imageAlt?: string;
+  imagePosition?: "left" | "right";
+  items?: APlusModuleItem[];
+};
+
 export type StoreProduct = {
   _id: string;
   title: string;
@@ -97,6 +118,8 @@ export type StoreProduct = {
   faqs?: { question: string; answer: string }[];
   /** Accordion content blocks on the product page (admin). */
   contentSections?: ProductContentSections;
+  /** Visual A+ story modules — product-wise only. */
+  aPlusModules?: APlusModule[];
   /** Curated cross-sell product ids (admin). */
   boughtTogetherProductIds?: string[];
   /** Populated by store API when available. */
