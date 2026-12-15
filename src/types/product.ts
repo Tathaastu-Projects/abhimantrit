@@ -432,6 +432,9 @@ export type HomeIntention = {
   href: string;
   color?: string;
   icon?: string;
+  /** Admin-uploaded icon (Home Page → Shop by Intention icons). Never a product photo. */
+  image?: string;
+  description?: string;
 };
 
 export type HomeCategoryCard = {

@@ -1,4 +1,4 @@
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getCatalog, FALLBACK_INTENTIONS } from "@/lib/api";
 import { searchParamsToCatalog } from "@/lib/catalog-params";
 import { CatalogView } from "@/components/catalog/CatalogView";
@@ -26,9 +26,11 @@ export default async function IntentionPage({ params, searchParams }: Props) {
   const intention = resolveIntentionParam(raw);
   if (!intention) notFound();
 
+  // Temporary redirect only — permanent (308) gets cached by Edge and can
+  // flash ERR_TOO_MANY_REDIRECTS after a bad redirect was shipped earlier.
   const canonicalPath = intention.toLowerCase();
-  if (decodeURIComponent(raw) !== canonicalPath) {
-    permanentRedirect(`/intention/${canonicalPath}`);
+  if (decodeURIComponent(raw).toLowerCase() !== canonicalPath) {
+    redirect(`/intention/${canonicalPath}`);
   }
 
   const sp = await searchParams;

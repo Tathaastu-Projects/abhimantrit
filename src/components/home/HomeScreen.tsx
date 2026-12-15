@@ -49,7 +49,7 @@ export function HomeScreen({ initialAbove, initialBelow, initialMeta }: Props) {
       : above.carousels?.featured || above.latestProducts || [];
   const heroPoster = resolveBannerUrl(above.homeHeroVideo?.posterUrl || "");
   const heroVideo = resolveBannerUrl(above.homeHeroVideo?.videoUrl || "");
-  const intentionProducts = below.intentionProducts || {};
+  const intentions = below.intentions || [];
   const rashiProducts = below.rashiProducts || [];
   const rashiLogos = below.rashiLogos || [];
 
@@ -72,7 +72,7 @@ export function HomeScreen({ initialAbove, initialBelow, initialMeta }: Props) {
         <HomeProductSection title="Best Sellers" products={bestsellers} />
       </div>
       <div className="home-below-sections">
-        <IntentionNav products={intentionProducts} />
+        <IntentionNav intentions={intentions} />
         <RashiBracelets products={rashiProducts} logos={rashiLogos} />
         <ShopByCategory tiles={below.categoryTiles} />
         <FeaturedFinds featured={below.featuredFinds} />

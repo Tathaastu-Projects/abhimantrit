@@ -55,18 +55,11 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns,
   },
-  // Old URLs → canonical paths (intentions lowercase, categories without /shop)
+  // Old URLs → canonical paths (categories without /shop).
+  // Intention PascalCase→lowercase must NOT live here: Next matches redirects
+  // case-insensitively, so /intention/Peace → /intention/peace loops forever
+  // when the request is already /intention/peace. Case fixes are in the page.
   async redirects() {
-    const intentions = [
-      "Peace",
-      "Wealth",
-      "Health",
-      "Protection",
-      "Relationship",
-      "Success",
-      "Spirituality",
-      "Love",
-    ];
     const categories = [
       "crystal-bracelets",
       "rudraksha",
@@ -80,14 +73,16 @@ const nextConfig: NextConfig = {
       "other",
     ];
     return [
-      ...intentions.map((name) => ({
-        source: `/intention/${name}`,
-        destination:
-          name === "Love" || name === "Relationship"
-            ? "/intention/relationship"
-            : `/intention/${name.toLowerCase()}`,
-        permanent: true,
-      })),
+      {
+        source: "/intention/Love",
+        destination: "/intention/relationship",
+        permanent: false,
+      },
+      {
+        source: "/intention/love",
+        destination: "/intention/relationship",
+        permanent: false,
+      },
       ...categories.map((slug) => ({
         source: `/shop/${slug}`,
         destination: `/${slug}`,

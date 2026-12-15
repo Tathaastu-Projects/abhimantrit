@@ -447,6 +447,13 @@ function SiteHeaderShell({
               ) : null}
             </Link>
             <Link
+              href="/wallet"
+              className={cn("header-icon-btn relative hidden sm:inline-flex", transparent && "header-icon-btn--on-video")}
+              aria-label="Wallet"
+            >
+              <WalletIcon />
+            </Link>
+            <Link
               href="/wishlist"
               className={cn("header-icon-btn hidden sm:inline-flex", transparent && "header-icon-btn--on-video")}
               aria-label="Wishlist"
@@ -578,6 +585,13 @@ function SiteHeaderShell({
               onClick={() => setOpen(false)}
             >
               Account
+            </Link>
+            <Link
+              href="/wallet"
+              className="rounded-xl px-3 py-3 text-base font-medium"
+              onClick={() => setOpen(false)}
+            >
+              Wallet
             </Link>
             <Link
               href="/contact"
@@ -833,6 +847,16 @@ function HeartIcon() {
         d="M12 20s-7-4.5-7-10a4.2 4.2 0 0 1 7-3 4.2 4.2 0 0 1 7 3c0 5.5-7 10-7 10z"
         strokeLinejoin="round"
       />
+    </svg>
+  );
+}
+
+function WalletIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+      <rect x="3" y="6" width="18" height="13" rx="2.5" />
+      <path d="M3 10h18" strokeLinecap="round" />
+      <circle cx="16.5" cy="14.5" r="1.25" fill="currentColor" stroke="none" />
     </svg>
   );
 }

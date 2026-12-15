@@ -149,6 +149,7 @@ const EMPTY_HOME: HomeContent = {
   banners: [],
   homeSliderManaged: false,
   latestBlogs: [],
+  intentions: [],
   carousels: { featured: [], bestsellers: [], newArrivals: [] },
   faqs: [],
 };
@@ -167,6 +168,7 @@ function normalizeHome(data: Partial<HomeContent> | null | undefined): HomeConte
     howAbhimantrit: data.howAbhimantrit,
     screenToSpace: data.screenToSpace,
     latestBlogs: data.latestBlogs || [],
+    intentions: data.intentions || [],
     intentionProducts: data.intentionProducts || {},
     rashiProducts: data.rashiProducts || [],
     rashiLogos: data.rashiLogos || [],
@@ -417,6 +419,36 @@ export async function loginWithFirebase(payload: {
     "/api/store/auth/firebase",
     { method: "POST", body: JSON.stringify(payload) },
   );
+}
+
+export type WalletSuggestedPack = {
+  amount: number;
+  extraPercent: number;
+  bonusAmount?: number;
+  totalCredit?: number;
+  suggestedAmountId?: string;
+  popular?: boolean;
+};
+
+/** Suggested wallet recharge packs (backend proxies remote master_auth). */
+export async function getWalletSuggestedAmounts(opts?: {
+  token?: string | null;
+  pageSize?: number;
+  page?: number;
+}) {
+  const q = toQuery({
+    page_size: opts?.pageSize ?? 20,
+    page: opts?.page ?? 1,
+  });
+  return apiFetch<
+    ApiResult<{
+      packs: WalletSuggestedPack[];
+      page: number;
+      pageSize: number;
+      total: number;
+      userId?: string;
+    }>
+  >(`/api/store/wallet/suggested-amounts${q}`, undefined, { token: opts?.token });
 }
 
 export async function getMe(token: string) {

@@ -57,8 +57,16 @@ function friendlyError(err: unknown) {
       "and allow it on the Browser API key referrers."
     );
   }
+  if (/recaptcha[_\s-]?timeout|timeout \(23\)/i.test(raw)) {
+    return (
+      "reCAPTCHA timed out. Refresh the page, complete the checkbox, then try again. " +
+      "On localhost, use a Firebase test phone number with NEXT_PUBLIC_FIREBASE_PHONE_TEST_MODE=true."
+    );
+  }
   return raw.replace(/^Firebase:\s*/i, "");
 }
+
+const phoneTestMode = process.env.NEXT_PUBLIC_FIREBASE_PHONE_TEST_MODE === "true";
 
 export function PhoneOtpAuth({ mode, nextPath, onSuccess, onSwitchMode }: Props) {
   const isRegister = mode === "register";
@@ -113,13 +121,14 @@ export function PhoneOtpAuth({ mode, nextPath, onSuccess, onSwitchMode }: Props)
 
     const auth = getFirebaseAuth();
 
-    if (process.env.NEXT_PUBLIC_FIREBASE_PHONE_TEST_MODE === "true") {
+    if (phoneTestMode) {
+      // Firebase test phone numbers — skip live reCAPTCHA (avoids Timeout on localhost).
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (auth.settings as any).appVerificationDisabledForTesting = true;
     }
 
     const verifier = new RecaptchaVerifier(auth, mount, {
-      size: "normal",
+      size: phoneTestMode ? "invisible" : "normal",
       callback: () => {
         /* solved */
       },
@@ -333,8 +342,14 @@ export function PhoneOtpAuth({ mode, nextPath, onSuccess, onSwitchMode }: Props)
           ) : null}
 
           <div>
-            <p className={`mb-2 ${label}`}>Please confirm you’re not a robot</p>
-            <div ref={captchaHostRef} className="min-h-[78px]" />
+            {!phoneTestMode ? (
+              <p className={`mb-2 ${label}`}>Please confirm you’re not a robot</p>
+            ) : (
+              <p className={`mb-2 ${label}`}>
+                Test mode: use your Firebase test number + fixed OTP (no SMS / reCAPTCHA).
+              </p>
+            )}
+            <div ref={captchaHostRef} className={phoneTestMode ? "hidden" : "min-h-[78px]"} />
           </div>
 
           <button type="submit" disabled={loading} className={primaryBtn}>
