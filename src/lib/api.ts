@@ -430,6 +430,40 @@ export type WalletSuggestedPack = {
   popular?: boolean;
 };
 
+export type WalletBalance = {
+  availableBalance: number;
+  totalCredit: number;
+  totalDebit: number;
+  lastCreditAt?: string | null;
+  lastDebitAt?: string | null;
+  userId?: string;
+};
+
+export type WalletHistoryEntry = {
+  entryId: string;
+  type: "CREDIT" | "DEBIT";
+  amountPaise: number;
+  amount: number;
+  reason: string;
+  reference: string;
+  createdAt?: string | null;
+  paidAmountPaise?: number | null;
+  bonusAmountPaise?: number | null;
+  paymentTransactionId?: string | null;
+  suggestedAmountId?: string | null;
+};
+
+export type WalletHistoryPage = {
+  items: WalletHistoryEntry[];
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+  hasNext: boolean;
+  hasPrevious: boolean;
+  userId?: string;
+};
+
 /** Suggested wallet recharge packs (backend proxies remote master_auth). */
 export async function getWalletSuggestedAmounts(opts?: {
   token?: string | null;
@@ -449,6 +483,115 @@ export async function getWalletSuggestedAmounts(opts?: {
       userId?: string;
     }>
   >(`/api/store/wallet/suggested-amounts${q}`, undefined, { token: opts?.token });
+}
+
+export async function getWalletBalance(opts?: { token?: string | null }) {
+  return apiFetch<ApiResult<WalletBalance>>("/api/store/wallet/balance", undefined, {
+    token: opts?.token,
+  });
+}
+
+/** Debit wallet (usually done inside order create for paymentMethod=wallet). */
+export async function debitWallet(payload: {
+  amount: number;
+  reason?: string;
+  idempotencyKey?: string;
+  platform?: string;
+}, opts?: { token?: string | null }) {
+  return apiFetch<
+    ApiResult<{
+      entryId: string;
+      status: string;
+      amount: number;
+      availableBalanceAfterDebit: number | null;
+      reference: string;
+    }>
+  >("/api/store/wallet/debit", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  }, { token: opts?.token });
+}
+
+export async function getWalletHistory(opts?: {
+  token?: string | null;
+  pageSize?: number;
+  page?: number;
+}) {
+  const q = toQuery({
+    page_size: opts?.pageSize ?? 20,
+    page: opts?.page ?? 1,
+  });
+  return apiFetch<ApiResult<WalletHistoryPage>>(
+    `/api/store/wallet/history${q}`,
+    undefined,
+    { token: opts?.token },
+  );
+}
+
+/** Start wallet recharge → Easebuzz paymentUrl (master token stays on backend). */
+export async function createWalletCheckout(payload: {
+  suggestedAmountId: string;
+  firstname?: string;
+  email?: string;
+  phone?: string;
+  idempotencyKey?: string;
+  metadata?: Record<string, unknown>;
+}, opts?: { token?: string | null }) {
+  return apiFetch<
+    ApiResult<{
+      paymentUrl: string;
+      accessKey: string;
+      reference: string;
+      transactionId: string;
+      amount: number;
+      currency: string;
+      gateway: string;
+      gatewayEnvironment: "prod" | "test";
+      status: string;
+      checkoutState: string;
+      checkoutExpiresAt?: string | null;
+      suggestedAmountId: string;
+      walletRecharge: {
+        payableAmount: number;
+        bonusAmount: number;
+        totalCredit: number;
+        bonusPercentage: string;
+        suggestedAmountId: string;
+      };
+      userId?: string;
+    }>
+  >("/api/store/wallet/checkout", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  }, { token: opts?.token });
+}
+
+/** One-screen: balance + packs + history (backend wraps master_auth). */
+export async function getWalletSummary(opts?: {
+  token?: string | null;
+  pageSize?: number;
+  page?: number;
+  historyPageSize?: number;
+  historyPage?: number;
+}) {
+  const q = toQuery({
+    page_size: opts?.pageSize ?? 20,
+    page: opts?.page ?? 1,
+    history_page_size: opts?.historyPageSize ?? 20,
+    history_page: opts?.historyPage ?? 1,
+  });
+  return apiFetch<
+    ApiResult<{
+      userId?: string;
+      balance: WalletBalance;
+      packs: WalletSuggestedPack[];
+      page: number;
+      pageSize: number;
+      total: number;
+      history: WalletHistoryPage;
+      partial?: { balance?: boolean; packs?: boolean; history?: boolean };
+    }>
+  >(`/api/store/wallet/summary${q}`, undefined, { token: opts?.token });
 }
 
 export async function getMe(token: string) {
@@ -633,7 +776,7 @@ export async function createStoreOrder(
       country?: string;
     };
     items: { productId: string; variantId?: string | null; quantity: number }[];
-    paymentMethod?: "cod" | "online";
+    paymentMethod?: "cod" | "online" | "wallet";
     couponCode?: string;
     notes?: string;
   },

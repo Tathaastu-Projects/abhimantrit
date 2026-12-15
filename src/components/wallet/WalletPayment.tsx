@@ -4,16 +4,16 @@ import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/cn";
-import { getWalletSuggestedAmounts } from "@/lib/api";
+import { createWalletCheckout, getWalletSuggestedAmounts } from "@/lib/api";
 import { useAuthStore } from "@/lib/auth-store";
+import { checkoutLoginHref } from "@/lib/requireCheckoutLogin";
 import {
   DEFAULT_WALLET_AMOUNT,
   MIN_WALLET_AMOUNT,
   WALLET_OFFER_CODE,
   WALLET_PACKS_FALLBACK,
   extraCashForAmount,
-  gstForAmount,
-  totalPayable,
+  totalCreditForAmount,
   type WalletPack,
 } from "@/components/wallet/wallet-packs";
 
@@ -44,6 +44,8 @@ function WalletPaymentInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = useAuthStore((s) => s.token);
+  const customer = useAuthStore((s) => s.customer);
+
   const amount = useMemo(() => {
     const raw = Number(searchParams.get("amount") || DEFAULT_WALLET_AMOUNT);
     if (!Number.isFinite(raw) || raw < MIN_WALLET_AMOUNT) return DEFAULT_WALLET_AMOUNT;
@@ -52,6 +54,8 @@ function WalletPaymentInner() {
   const sid = searchParams.get("sid") || "";
 
   const [packs, setPacks] = useState<WalletPack[]>(WALLET_PACKS_FALLBACK);
+  const [paying, setPaying] = useState(false);
+  const [payError, setPayError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -69,21 +73,23 @@ function WalletPaymentInner() {
     };
   }, [token]);
 
-  const gst = gstForAmount(amount);
-  const total = totalPayable(amount);
   const matchedPack =
     (sid ? packs.find((p) => p.suggestedAmountId === sid) : null) ||
     packs.find((p) => p.amount === amount) ||
     null;
+  const payAmount = matchedPack?.amount ?? amount;
   const bonus = matchedPack
     ? extraCashForAmount(matchedPack.amount, packs)
     : extraCashForAmount(amount, packs);
+  const walletCredit = matchedPack
+    ? totalCreditForAmount(matchedPack.amount, packs)
+    : totalCreditForAmount(amount, packs);
   const hasOffer = bonus > 0;
+  const suggestedAmountId = matchedPack?.suggestedAmountId || sid;
 
   const [offerOn, setOfferOn] = useState(hasOffer);
   const [showModal, setShowModal] = useState(hasOffer);
   const [method, setMethod] = useState<PayMethod | null>(null);
-  const [paidDemo, setPaidDemo] = useState(false);
 
   useEffect(() => {
     if (!hasOffer) {
@@ -101,39 +107,47 @@ function WalletPaymentInner() {
     setShowModal(false);
   }
 
-  function payNow() {
-    if (!method) return;
-    setPaidDemo(true);
-  }
+  async function payNow() {
+    if (!method || paying) return;
+    setPayError("");
 
-  if (paidDemo) {
-    return (
-      <div className="mx-auto w-full max-w-xl px-4 py-14 text-center sm:px-6">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#E8F6EC] text-[#1B7A3D]">
-          <CheckIcon large />
-        </div>
-        <h1 className="mt-5 font-display text-2xl font-semibold text-ink">Recharge successful</h1>
-        <p className="mt-2 text-sm text-ink-soft">
-          ₹{(amount + (offerOn ? bonus : 0)).toLocaleString("en-IN")} added to your wallet
-          {offerOn && bonus ? ` (includes ₹${bonus} bonus)` : ""}.
-        </p>
-        <p className="mt-1 text-xs text-ink-soft">Static demo — no real payment was charged.</p>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <Link
-            href="/wallet"
-            className="rounded-xl bg-[#F3B754] px-6 py-3 text-sm font-bold text-ink hover:bg-[#efad3d]"
-          >
-            Back to wallet
-          </Link>
-          <Link
-            href="/shop"
-            className="rounded-xl border border-forest/20 bg-white px-6 py-3 text-sm font-semibold text-forest hover:bg-mist"
-          >
-            Continue shopping
-          </Link>
-        </div>
-      </div>
-    );
+    if (!token || !customer) {
+      const next = `/wallet/payment?amount=${payAmount}${
+        suggestedAmountId ? `&sid=${encodeURIComponent(suggestedAmountId)}` : ""
+      }`;
+      window.location.href = checkoutLoginHref(next);
+      return;
+    }
+
+    if (!suggestedAmountId) {
+      setPayError("Please go back and select a recharge pack again.");
+      return;
+    }
+
+    setPaying(true);
+    try {
+      const phone = String(customer.phone || "").replace(/\D/g, "").slice(-10);
+      const res = await createWalletCheckout(
+        {
+          suggestedAmountId,
+          firstname: customer.name || "Customer",
+          email: customer.email,
+          phone,
+          metadata: { pay_method_pref: method },
+        },
+        { token },
+      );
+
+      const paymentUrl = res.data?.paymentUrl;
+      if (!paymentUrl) {
+        throw new Error("Payment link was not created. Please try again.");
+      }
+      // Easebuzz hosted page — access_key already embedded in paymentUrl by backend.
+      window.location.assign(paymentUrl);
+    } catch (err) {
+      setPayError(err instanceof Error ? err.message : "Payment failed. Please try again.");
+      setPaying(false);
+    }
   }
 
   return (
@@ -153,12 +167,18 @@ function WalletPaymentInner() {
 
       <div className="mt-5 overflow-hidden rounded-2xl border border-[var(--border)] bg-white shadow-[0_6px_22px_rgba(15,61,46,0.06)]">
         <div className="space-y-3 px-5 py-5 text-sm">
-          <Row label="Recharge Amount" value={`₹ ${amount.toLocaleString("en-IN")}`} />
-          <Row label="GST (18%)" value={`₹ ${gst.toLocaleString("en-IN")}`} />
+          <Row label="Recharge Amount" value={`₹ ${payAmount.toLocaleString("en-IN")}`} />
+          {offerOn && bonus > 0 ? (
+            <Row label="Bonus credit" value={`+ ₹ ${bonus.toLocaleString("en-IN")}`} />
+          ) : null}
+          <Row
+            label="Credit to wallet"
+            value={`₹ ${(offerOn ? walletCredit : payAmount).toLocaleString("en-IN")}`}
+          />
           <div className="border-t border-[var(--border)] pt-3">
             <Row
-              label="Total Recharge Amount"
-              value={`₹ ${total.toLocaleString("en-IN")}`}
+              label="Amount to pay"
+              value={`₹ ${payAmount.toLocaleString("en-IN")}`}
               strong
             />
           </div>
@@ -166,7 +186,7 @@ function WalletPaymentInner() {
         <div className="flex items-center justify-between gap-3 border-t border-[var(--border)] bg-[#faf8f3] px-5 py-3">
           <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1B7A3D]">
             <ShieldIcon />
-            100% safe and secure payments
+            100% safe and secure payments via Easebuzz
           </p>
           <Link href="/wallet" className="text-xs font-semibold text-[#2563eb] hover:underline">
             Change amount
@@ -174,11 +194,22 @@ function WalletPaymentInner() {
         </div>
       </div>
 
-      <p className="mt-3 text-xs leading-relaxed text-ink-soft">
-        Billing State: <span className="font-medium text-ink">Uttar Pradesh</span>
-        <span className="mx-1.5 text-ink-soft/50">·</span>
-        GST is calculated as per your billing state.
-      </p>
+      {!token || !customer ? (
+        <p className="mt-3 rounded-xl border border-brass/30 bg-[#FFF8E8] px-4 py-3 text-sm text-ink">
+          Please{" "}
+          <Link
+            href={checkoutLoginHref(
+              `/wallet/payment?amount=${payAmount}${
+                suggestedAmountId ? `&sid=${encodeURIComponent(suggestedAmountId)}` : ""
+              }`,
+            )}
+            className="font-semibold text-forest underline underline-offset-2"
+          >
+            sign in
+          </Link>{" "}
+          to continue with wallet recharge.
+        </p>
+      ) : null}
 
       {offerOn && bonus > 0 ? (
         <div className="mt-5 rounded-xl border border-dashed border-[#7BC99A] bg-[#EDF9F1] px-4 py-3.5">
@@ -237,25 +268,33 @@ function WalletPaymentInner() {
         </div>
       </section>
 
+      {payError ? (
+        <p className="mt-4 text-sm text-[#b42318]">{payError}</p>
+      ) : null}
+
       <button
         type="button"
-        disabled={!method}
+        disabled={!method || paying}
         onClick={payNow}
         className={cn(
           "mt-8 w-full rounded-xl py-3.5 text-base font-bold tracking-wide transition",
-          method
+          method && !paying
             ? "bg-[#F3B754] text-ink shadow-[0_8px_20px_rgba(243,183,84,0.35)] hover:bg-[#efad3d]"
             : "cursor-not-allowed bg-[#F3B754]/50 text-ink/45",
         )}
       >
-        {method ? `Pay ₹${total.toLocaleString("en-IN")}` : "Select a payment method"}
+        {paying
+          ? "Opening secure payment…"
+          : method
+            ? `Pay ₹${payAmount.toLocaleString("en-IN")}`
+            : "Select a payment method"}
       </button>
+      <p className="mt-3 text-center text-xs text-ink-soft">
+        You will complete payment on Easebuzz (UPI / card / netbanking).
+      </p>
 
       {showModal && offerOn && bonus > 0 ? (
-        <OfferModal
-          bonus={bonus}
-          onClose={() => setShowModal(false)}
-        />
+        <OfferModal bonus={bonus} onClose={() => setShowModal(false)} />
       ) : null}
     </div>
   );
@@ -335,7 +374,10 @@ function OfferModal({ bonus, onClose }: { bonus: number; onClose: () => void }) 
         <p className="relative z-10 text-sm font-semibold tracking-wide text-brass">
           {WALLET_OFFER_CODE} applied
         </p>
-        <h2 id="wallet-offer-title" className="relative z-10 mt-3 font-display text-2xl font-semibold leading-snug text-ink sm:text-[1.65rem]">
+        <h2
+          id="wallet-offer-title"
+          className="relative z-10 mt-3 font-display text-2xl font-semibold leading-snug text-ink sm:text-[1.65rem]"
+        >
           ₹{bonus.toLocaleString("en-IN")} extra in Siddhmantrit wallet with this recharge
         </h2>
         <button
@@ -394,17 +436,9 @@ function ShieldIcon() {
   );
 }
 
-function CheckIcon({ large }: { large?: boolean }) {
+function CheckIcon() {
   return (
-    <svg
-      width={large ? 28 : 12}
-      height={large ? 28 : 12}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3"
-      aria-hidden
-    >
+    <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden>
       <path d="M5 13l4 4L19 7" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );

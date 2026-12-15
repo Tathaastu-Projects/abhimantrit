@@ -7,6 +7,7 @@ import { useAuthStore } from "@/lib/auth-store";
 import {
   cancelUnpaidOrder,
   createStoreOrder,
+  getWalletBalance,
   initiateEasebuzzPayment,
   validateCoupon,
 } from "@/lib/api";
@@ -35,10 +36,12 @@ export default function CheckoutPage() {
   const [authReady, setAuthReady] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<"cod" | "online">("online");
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "online" | "wallet">("online");
   const [couponInput, setCouponInput] = useState("");
   const [coupon, setCoupon] = useState<CouponValidation | null>(null);
   const [couponMsg, setCouponMsg] = useState("");
+  const [walletBalance, setWalletBalance] = useState<number | null>(null);
+  const [walletLoading, setWalletLoading] = useState(false);
 
   useEffect(() => setMounted(true), []);
 
@@ -58,17 +61,53 @@ export default function CheckoutPage() {
     };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (!token || !customer) {
+        setWalletBalance(null);
+        return;
+      }
+      setWalletLoading(true);
+      try {
+        const res = await getWalletBalance({ token });
+        if (!cancelled) {
+          setWalletBalance(
+            typeof res.data?.availableBalance === "number"
+              ? res.data.availableBalance
+              : null,
+          );
+        }
+      } catch {
+        if (!cancelled) setWalletBalance(null);
+      } finally {
+        if (!cancelled) setWalletLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [token, customer]);
 
   const subtotal = mounted ? subtotalFn() : 0;
   const discount = coupon?.discount || 0;
   const total = Math.max(0, subtotal - discount);
   const codAllowed = total <= COD_MAX;
+  const walletEnough =
+    walletBalance != null && Number.isFinite(walletBalance) && walletBalance + 1e-9 >= total;
+  const walletAllowed = Boolean(token && customer && walletEnough);
 
   useEffect(() => {
     if (!codAllowed && paymentMethod === "cod") {
       setPaymentMethod("online");
     }
   }, [codAllowed, paymentMethod]);
+
+  useEffect(() => {
+    if (paymentMethod === "wallet" && !walletAllowed) {
+      setPaymentMethod("online");
+    }
+  }, [paymentMethod, walletAllowed]);
 
   if (!mounted || !authReady) {
     return (
@@ -124,6 +163,18 @@ export default function CheckoutPage() {
           `Cash on Delivery is available only for orders up to ${formatINR(COD_MAX)}. Please pay online.`,
         );
       }
+      if (paymentMethod === "wallet") {
+        if (!token || !customer) {
+          throw new Error("Please sign in to pay with wallet.");
+        }
+        if (!walletEnough) {
+          throw new Error(
+            walletBalance == null
+              ? "Could not load wallet balance. Please try again or pay online."
+              : `Insufficient wallet balance (${formatINR(walletBalance)}). Recharge wallet or pay online.`,
+          );
+        }
+      }
       phoneDigits = String(fd.get("phone") || customer?.phone || "").replace(/\D/g, "").slice(-10);
       if (phoneDigits.length !== 10) {
         throw new Error("Enter a valid 10-digit mobile number");
@@ -159,12 +210,13 @@ export default function CheckoutPage() {
             variantId: i.variantId || null,
             quantity: i.qty,
           })),
-          paymentMethod: paymentMethod === "cod" && total > COD_MAX ? "online" : paymentMethod,
+          paymentMethod:
+            paymentMethod === "cod" && total > COD_MAX ? "online" : paymentMethod,
           // Only send when a valid coupon was applied (never required)
           ...(coupon?.code ? { couponCode: coupon.code } : {}),
           notes: String(fd.get("notes") || ""),
         },
-        // Guests have no token — the backend accepts the order without a signed-in customer
+        // Guests have no token — wallet requires login (token). COD/online can be guest.
         token ? { token } : undefined,
       );
 
@@ -189,7 +241,7 @@ export default function CheckoutPage() {
         return;
       }
 
-      // COD only — never use this path for online payment
+      // COD or wallet (already paid on server) → success
       clear();
       router.push(`/order/success?orderNumber=${encodeURIComponent(order.orderNumber || "")}`);
     } catch (err) {
@@ -356,6 +408,73 @@ export default function CheckoutPage() {
           <section className="rounded-2xl border border-[#ece7df] bg-white p-4 md:p-5">
             <CardTitle step="3" title="Payment Method" />
             <div className="mt-4 grid gap-3">
+              {/* Wallet — Astrotalk-style: show balance, enable only if enough */}
+              <label
+                className={`rounded-xl border p-3.5 transition ${
+                  !token || !customer
+                    ? "cursor-pointer border-[#e6e1d8] bg-white"
+                    : !walletAllowed
+                      ? "cursor-not-allowed border-[#e6e1d8] bg-[#fafafa] opacity-70"
+                      : paymentMethod === "wallet"
+                        ? "cursor-pointer border-[#1f6b4a] bg-[#f4faf6]"
+                        : "cursor-pointer border-[#e6e1d8] bg-white"
+                }`}
+              >
+                <span className="flex items-start gap-2.5">
+                  <input
+                    type="radio"
+                    name="pay"
+                    checked={paymentMethod === "wallet"}
+                    disabled={Boolean(token && customer && !walletAllowed)}
+                    onChange={() => {
+                      if (!token || !customer) {
+                        window.location.href = checkoutLoginHref("/checkout");
+                        return;
+                      }
+                      if (walletAllowed) setPaymentMethod("wallet");
+                    }}
+                    className="mt-1 accent-[#1f6b4a]"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[13px] font-semibold text-ink">Siddhmantrit Wallet</span>
+                      {token && customer ? (
+                        <span className="rounded-full bg-[#fff4d6] px-2.5 py-0.5 text-[11px] font-bold text-[#8a5a00]">
+                          {walletLoading
+                            ? "Loading…"
+                            : walletBalance != null
+                              ? `Bal ${formatINR(walletBalance)}`
+                              : "Balance unavailable"}
+                        </span>
+                      ) : (
+                        <span className="text-[11px] font-semibold text-forest underline underline-offset-2">
+                          Sign in
+                        </span>
+                      )}
+                    </span>
+                    <span className="mt-1 block text-[12px] leading-snug text-[#8d877e]">
+                      {!token || !customer
+                        ? "Sign in to pay instantly from your wallet balance."
+                        : walletLoading
+                          ? "Checking wallet balance…"
+                          : walletEnough
+                            ? `Pay ${formatINR(total)} from wallet — instant confirmation.`
+                            : walletBalance == null
+                              ? "Could not load wallet. Use online payment or try again."
+                              : `Need ${formatINR(total)}. Recharge wallet or pay online.`}
+                    </span>
+                    {token && customer && !walletEnough && walletBalance != null ? (
+                      <Link
+                        href="/wallet"
+                        className="mt-2 inline-flex text-[12px] font-semibold text-forest underline underline-offset-2"
+                      >
+                        Recharge wallet
+                      </Link>
+                    ) : null}
+                  </span>
+                </span>
+              </label>
+
               <label
                 className={`cursor-pointer rounded-xl border p-3.5 transition ${
                   paymentMethod === "online" ? "border-[#1f6b4a] bg-[#f4faf6]" : "border-[#e6e1d8] bg-white"
@@ -506,7 +625,9 @@ export default function CheckoutPage() {
                 ? "PROCESSING…"
                 : paymentMethod === "cod"
                   ? `PLACE COD ORDER ${formatINR(total)}`
-                  : `PAY ${formatINR(total)} & PLACE ORDER`}
+                  : paymentMethod === "wallet"
+                    ? `PAY ${formatINR(total)} FROM WALLET`
+                    : `PAY ${formatINR(total)} & PLACE ORDER`}
               <ArrowIcon />
             </button>
 
