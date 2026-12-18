@@ -105,6 +105,18 @@ export function AccountDashboard({ token, customer, onLogout }: Props) {
     void load();
   }
 
+  function onOrderCancelled(updated: StoreOrder, message: string) {
+    setOrders((prev) =>
+      prev.map((row) =>
+        row.orderNumber === updated.orderNumber || row._id === updated._id
+          ? { ...row, ...updated, status: "cancelled" }
+          : row,
+      ),
+    );
+    setToast(message || "Order cancelled.");
+    void load();
+  }
+
   return (
     <section className="relative overflow-hidden">
       <div
@@ -252,6 +264,7 @@ export function AccountDashboard({ token, customer, onLogout }: Props) {
                           order={order}
                           token={token}
                           onReturnSubmitted={onReturnSubmitted}
+                          onOrderCancelled={onOrderCancelled}
                         />
                       ))}
                     </div>
@@ -323,6 +336,7 @@ export function AccountDashboard({ token, customer, onLogout }: Props) {
                         order={order}
                         token={token}
                         onReturnSubmitted={onReturnSubmitted}
+                        onOrderCancelled={onOrderCancelled}
                       />
                     ))
                   )}

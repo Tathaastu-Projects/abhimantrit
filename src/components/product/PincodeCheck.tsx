@@ -45,11 +45,14 @@ export function PincodeCheck() {
     setMessage("");
     try {
       const data = await estimateDelivery(code);
-      setOk(true);
+      const serviceable = data.serviceable !== false;
+      setOk(serviceable);
       setMessage(
         data.message ||
-          `Delivery in ${data.daysMin}-${data.daysMax} days` +
-            (data.estimatedDate ? ` · Expected by ${data.estimatedDate}` : ""),
+          (serviceable
+            ? `Delivery in ${data.daysMin}-${data.daysMax} days` +
+              (data.estimatedDate ? ` · Expected by ${data.estimatedDate}` : "")
+            : "Delivery is not available for this pincode"),
       );
     } catch (err) {
       setOk(false);

@@ -339,19 +339,27 @@ export async function getBoughtTogetherProducts(slug: string, limit = 4): Promis
 export async function estimateDelivery(pincode: string): Promise<{
   pincode: string;
   serviceable: boolean;
-  daysMin: number;
-  daysMax: number;
-  estimatedDate?: string;
+  prepaid?: boolean;
+  cod?: boolean;
+  daysMin: number | null;
+  daysMax: number | null;
+  estimatedDate?: string | null;
+  city?: string;
   message: string;
+  source?: string;
 }> {
   const res = await apiFetch<
     ApiResult<{
       pincode: string;
       serviceable: boolean;
-      daysMin: number;
-      daysMax: number;
-      estimatedDate?: string;
+      prepaid?: boolean;
+      cod?: boolean;
+      daysMin: number | null;
+      daysMax: number | null;
+      estimatedDate?: string | null;
+      city?: string;
       message: string;
+      source?: string;
     }>
   >(`/api/store/shipping/estimate`, {
     method: "POST",
@@ -792,9 +800,57 @@ export async function createStoreOrder(
   );
 }
 
+/** Guest / public track — requires checkout phone. */
 export async function trackOrder(orderNumber: string, phone: string) {
   return apiFetch<ApiResult<unknown>>(
     `/api/store/orders/${encodeURIComponent(orderNumber)}?phone=${encodeURIComponent(phone)}`,
+  );
+}
+
+/** Logged-in track — ownership by account (no phone). */
+export async function trackMyOrder(orderNumber: string, token: string) {
+  return apiFetch<ApiResult<unknown>>(
+    `/api/store/auth/orders/${encodeURIComponent(orderNumber)}/track`,
+    undefined,
+    { token },
+  );
+}
+
+export type CancelOrderResponse = {
+  success: boolean;
+  message: string;
+  data: StoreOrder;
+  refund?: {
+    status: "refunded" | "pending" | "not_required" | string;
+    method: string;
+    amount: number;
+    message: string;
+  };
+};
+
+/** Logged-in customer cancels an order anytime before delivery. */
+export async function cancelMyOrder(
+  orderNumberOrId: string,
+  payload: { reason?: string; notes?: string },
+  token: string,
+) {
+  return apiFetch<CancelOrderResponse>(
+    `/api/store/auth/orders/${encodeURIComponent(orderNumberOrId)}/cancel`,
+    { method: "POST", body: JSON.stringify(payload) },
+    { token },
+  );
+}
+
+/** Guest (or logged-in) cancels from Track Order anytime before delivery. */
+export async function cancelOrderByNumber(
+  orderNumber: string,
+  payload: { phone?: string; reason?: string; notes?: string },
+  token?: string | null,
+) {
+  return apiFetch<CancelOrderResponse>(
+    `/api/store/orders/${encodeURIComponent(orderNumber)}/cancel`,
+    { method: "POST", body: JSON.stringify(payload) },
+    token ? { token } : undefined,
   );
 }
 

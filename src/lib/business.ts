@@ -20,9 +20,9 @@ export const BUSINESS = {
   /** Digits with country code for wa.me (no + or spaces). */
   whatsapp: "919756303737",
   addressLines: [
-    "Office no -201, Plot no 3, Stellar 1423",
-    "Sector 142, Noida, Gautambuddha Nagar",
-    "Uttar Pradesh, 201305",
+    "2nd Floor 201, Plot, Stellar 1423, Sector 142",
+    "Gali Number 3, Sector 142, Noida",
+    "Uttar Pradesh, 201304",
   ],
   hours: "Mon–Sat, 10:00 AM – 6:00 PM IST",
   certifications: ["✅ X-Ray & Lab-Certified", "📦 Free-Insured Worldwide Shipping"],

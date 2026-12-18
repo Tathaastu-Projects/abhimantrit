@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import type { StoreOrder, StoreOrderItem, StoreReturnType } from "@/types/product";
 import { formatINR, resolveImageUrl } from "@/lib/format";
 import { ReturnReplaceModal } from "@/components/account/ReturnReplaceModal";
+import { CancelOrderModal } from "@/components/account/CancelOrderModal";
 
 const RETURN_WINDOW_DAYS = 7;
 
@@ -38,6 +39,10 @@ function canRequestReturn(order: StoreOrder) {
   return Number.isFinite(ms) && ms >= 0 && ms <= RETURN_WINDOW_DAYS * 24 * 60 * 60 * 1000;
 }
 
+function canCancelOrder(order: StoreOrder) {
+  return order.status !== "delivered" && order.status !== "cancelled";
+}
+
 function progressIndex(status: string) {
   if (status === "cancelled") return -1;
   const idx = TIMELINE.indexOf(status as (typeof TIMELINE)[number]);
@@ -48,17 +53,20 @@ type Props = {
   order: StoreOrder;
   token: string;
   onReturnSubmitted: () => void;
+  onOrderCancelled?: (updated: StoreOrder, message: string) => void;
 };
 
-export function OrderCard({ order, token, onReturnSubmitted }: Props) {
+export function OrderCard({ order, token, onReturnSubmitted, onOrderCancelled }: Props) {
   const [expanded, setExpanded] = useState(false);
   const [modal, setModal] = useState<{
     type: StoreReturnType;
     item: StoreOrderItem;
   } | null>(null);
+  const [cancelOpen, setCancelOpen] = useState(false);
 
   const items = order.items || [];
   const eligible = useMemo(() => canRequestReturn(order), [order]);
+  const cancellable = canCancelOrder(order);
   const current = progressIndex(order.status);
   const preview = items.slice(0, 4);
   const extra = Math.max(0, items.length - preview.length);
@@ -129,17 +137,34 @@ export function OrderCard({ order, token, onReturnSubmitted }: Props) {
 
         {order.status !== "cancelled" ? (
           <div className="border-t border-forest/10 px-4 pb-3 sm:px-5">
-            <div className="flex gap-1 pt-3">
+            <div className="flex items-center justify-between gap-2 pt-3">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
+                Tracker · {order.status}
+              </p>
+              <Link
+                href={`/track-order?orderNumber=${encodeURIComponent(order.orderNumber)}`}
+                className="text-[11px] font-semibold text-forest underline underline-offset-2"
+                onClick={(e) => e.stopPropagation()}
+              >
+                View full tracker
+              </Link>
+            </div>
+            <div className="mt-2 flex gap-1">
               {TIMELINE.map((step, idx) => {
                 const done = idx <= current;
                 return (
                   <div
                     key={step}
-                    className={`h-1 flex-1 rounded-full ${done ? "bg-forest" : "bg-forest/10"}`}
+                    className={`h-1.5 flex-1 rounded-full ${done ? "bg-forest" : "bg-forest/10"}`}
                     title={step}
                   />
                 );
               })}
+            </div>
+            <div className="mt-1.5 flex justify-between text-[10px] capitalize text-ink-soft">
+              <span>Placed</span>
+              <span>Shipped</span>
+              <span>Delivered</span>
             </div>
           </div>
         ) : null}
@@ -149,16 +174,54 @@ export function OrderCard({ order, token, onReturnSubmitted }: Props) {
             <div className="flex flex-wrap gap-2">
               <Link
                 href={`/track-order?orderNumber=${encodeURIComponent(order.orderNumber)}`}
-                className="rounded-full border border-forest/20 bg-white px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.1em] text-forest transition hover:border-forest/40"
+                className="rounded-full bg-forest px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.1em] text-white transition hover:bg-forest-deep"
                 onClick={(e) => e.stopPropagation()}
               >
-                Track order
+                Open tracker
               </Link>
+              {order.shipping?.trackingUrl ? (
+                <a
+                  href={order.shipping.trackingUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-full border border-forest/20 bg-white px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.1em] text-forest transition hover:border-forest/40"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  Delhivery{order.shipping.waybill ? ` · ${order.shipping.waybill}` : ""}
+                </a>
+              ) : null}
+              {cancellable ? (
+                <button
+                  type="button"
+                  className="rounded-full border border-sale/35 bg-white px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.1em] text-sale transition hover:bg-sale hover:text-white"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setCancelOpen(true);
+                  }}
+                >
+                  Cancel order
+                </button>
+              ) : null}
               <span className="rounded-full bg-white/80 px-3.5 py-2 text-xs capitalize text-ink-soft">
                 {(order.paymentMethod || "—").toUpperCase()}
                 {order.paymentStatus ? ` · ${order.paymentStatus}` : ""}
               </span>
             </div>
+
+            {order.status === "cancelled" && (order.cancellationReason || order.cancelledAt) ? (
+              <div className="rounded-2xl border border-sale/20 bg-sale/5 px-3.5 py-2.5 text-xs text-ink-soft">
+                <p className="font-semibold text-sale">
+                  Cancelled{order.cancelledAt ? ` on ${formatDate(order.cancelledAt)}` : ""}
+                  {order.cancelledBy ? ` (${order.cancelledBy})` : ""}
+                </p>
+                {order.cancellationReason ? (
+                  <p className="mt-0.5">Reason: {order.cancellationReason}</p>
+                ) : null}
+                {order.refundStatus && order.refundStatus !== "not_required" ? (
+                  <p className="mt-0.5 capitalize">Refund: {order.refundStatus}</p>
+                ) : null}
+              </div>
+            ) : null}
 
             <ul className="space-y-3">
               {items.map((item, i) => {
@@ -224,7 +287,8 @@ export function OrderCard({ order, token, onReturnSubmitted }: Props) {
             ) : null}
             {order.status !== "delivered" && order.status !== "cancelled" ? (
               <p className="text-xs leading-relaxed text-ink-soft">
-                Return and replace options appear after your order is marked delivered.
+                Need to cancel? Use <strong className="text-ink">Cancel order</strong> above anytime
+                before delivery. Return and replace options appear after delivery.
               </p>
             ) : null}
           </div>
@@ -240,6 +304,18 @@ export function OrderCard({ order, token, onReturnSubmitted }: Props) {
           token={token}
           onClose={() => setModal(null)}
           onSubmitted={onReturnSubmitted}
+        />
+      ) : null}
+
+      {cancelOpen ? (
+        <CancelOrderModal
+          open
+          order={order}
+          token={token}
+          onClose={() => setCancelOpen(false)}
+          onCancelled={(updated, msg) => {
+            onOrderCancelled?.(updated, msg);
+          }}
         />
       ) : null}
     </>

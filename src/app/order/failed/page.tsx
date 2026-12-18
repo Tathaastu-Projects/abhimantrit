@@ -35,7 +35,7 @@ export default async function OrderFailedPage({ searchParams }: Props) {
           }
           className="btn btn-ghost"
         >
-          Track order
+          Open tracker
         </Link>
       </div>
     </div>

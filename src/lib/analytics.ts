@@ -12,7 +12,7 @@ export const GOOGLE_ADS_ADD_TO_CART_SEND_TO =
 export const GOOGLE_SITE_VERIFICATION =
   "1q0gOV2hzSM-mjWuFSl5cAj8uYK3Sp7iKRqlzXzgDxA";
 export const FACEBOOK_DOMAIN_VERIFICATION =
-  "yp1oyayxkxu6rfiog6ta8dz7qjh2td";
+  "jsbcix7vagwql8txpy6t366gesrnf1";
 
 const PURCHASE_VALUE_KEY = "abhimantrit-purchase-value";
 

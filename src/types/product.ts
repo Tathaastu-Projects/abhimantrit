@@ -251,11 +251,33 @@ export type StoreOrder = {
     pincode?: string;
     country?: string;
   };
+  shipping?: {
+    carrier?: string;
+    waybill?: string;
+    trackingUrl?: string;
+    carrierStatus?: string;
+    expectedDelivery?: string | null;
+  };
   customer?: { name?: string; phone?: string; email?: string };
   createdAt?: string;
   updatedAt?: string;
   deliveredAt?: string;
+  cancelledAt?: string | null;
+  cancelledBy?: string;
+  cancellationReason?: string;
+  refundStatus?: string;
+  refundedAmountInr?: number;
+  canCancel?: boolean;
 };
+
+export type StoreCancelReason =
+  | "ordered_by_mistake"
+  | "changed_mind"
+  | "found_better_price"
+  | "delivery_delay"
+  | "wrong_address"
+  | "payment_change"
+  | "other";
 
 export type StoreReturnType = "return" | "replace";
 export type StoreReturnReason =
