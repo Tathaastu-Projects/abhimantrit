@@ -218,7 +218,15 @@ export function OrderCard({ order, token, onReturnSubmitted, onOrderCancelled }:
                   <p className="mt-0.5">Reason: {order.cancellationReason}</p>
                 ) : null}
                 {order.refundStatus && order.refundStatus !== "not_required" ? (
-                  <p className="mt-0.5 capitalize">Refund: {order.refundStatus}</p>
+                  <p className="mt-0.5">
+                    Refund:{" "}
+                    <span className="font-medium capitalize">{order.refundStatus}</span>
+                    {order.refundStatus === "refunded"
+                      ? " (credited to original payment method in 5–7 business days)"
+                      : order.refundStatus === "pending"
+                        ? " (our team is processing your refund)"
+                        : ""}
+                  </p>
                 ) : null}
               </div>
             ) : null}

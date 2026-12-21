@@ -13,8 +13,9 @@ export const GOOGLE_SITE_VERIFICATION =
   "1q0gOV2hzSM-mjWuFSl5cAj8uYK3Sp7iKRqlzXzgDxA";
 export const FACEBOOK_DOMAIN_VERIFICATION =
   "jsbcix7vagwql8txpy6t366gesrnf1";
-
+ 
 const PURCHASE_VALUE_KEY = "abhimantrit-purchase-value";
+const PURCHASE_ITEMS_KEY = "abhimantrit-purchase-items";
 
 export type AnalyticsItem = {
   item_id: string;
@@ -29,8 +30,64 @@ type CartTrackOpts = {
   currency?: string;
   content_ids?: string[];
   content_name?: string;
+  content_type?: string;
   items?: AnalyticsItem[];
 };
+
+/** Catalog ID used in Meta/Google feeds — SKU first, then slug, then product id. */
+export function catalogContentId(item: {
+  sku?: string | null;
+  slug?: string | null;
+  productId?: string | null;
+}): string {
+  return String(item.sku || item.slug || item.productId || "").trim();
+}
+
+function newEventId() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `evt_${Date.now()}_${Math.random().toString(16).slice(2)}`;
+}
+
+function cookieValue(name: string) {
+  if (typeof document === "undefined") return "";
+  const hit = document.cookie
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${name}=`));
+  return hit ? decodeURIComponent(hit.slice(name.length + 1)) : "";
+}
+
+function sendMetaCapi(eventName: string, eventId: string, customData: Record<string, unknown>) {
+  if (typeof window === "undefined") return;
+  const body = {
+    event_name: eventName,
+    event_id: eventId,
+    event_source_url: window.location.href,
+    fbp: cookieValue("_fbp"),
+    fbc: cookieValue("_fbc"),
+    custom_data: customData,
+  };
+  try {
+    void fetch("/api/store/meta/events", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      keepalive: true,
+    });
+  } catch {
+    /* CAPI is best-effort; Pixel still fires in the browser */
+  }
+}
+
+function trackMetaEvent(eventName: string, payload: Record<string, unknown>) {
+  const eventId = newEventId();
+  if (fbqReady()) {
+    window.fbq("track", eventName, payload, { eventID: eventId });
+  }
+  sendMetaCapi(eventName, eventId, payload);
+}
 
 function currencyOf(opts?: { currency?: string }) {
   return opts?.currency || "INR";
@@ -65,6 +122,28 @@ export function consumePurchaseValue(): number | undefined {
     return Number.isFinite(n) ? n : undefined;
   } catch {
     return undefined;
+  }
+}
+
+export function stashPurchaseItems(items: AnalyticsItem[]) {
+  if (typeof window === "undefined") return;
+  try {
+    sessionStorage.setItem(PURCHASE_ITEMS_KEY, JSON.stringify(items || []));
+  } catch {
+    /* private mode */
+  }
+}
+
+export function consumePurchaseItems(): AnalyticsItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = sessionStorage.getItem(PURCHASE_ITEMS_KEY);
+    if (!raw) return [];
+    sessionStorage.removeItem(PURCHASE_ITEMS_KEY);
+    const parsed = JSON.parse(raw) as AnalyticsItem[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
   }
 }
 
@@ -160,18 +239,35 @@ export function trackMetaPageView() {
   window.fbq("track", "PageView");
 }
 
-/** Meta standard event — fires on every successful new cart line. */
-export function trackMetaAddToCart(opts?: CartTrackOpts) {
-  if (!fbqReady()) return;
+function catalogPayload(opts?: CartTrackOpts) {
   const payload: Record<string, unknown> = {
     currency: currencyOf(opts),
+    content_type: opts?.content_type || "product",
   };
   if (typeof opts?.value === "number" && Number.isFinite(opts.value)) {
     payload.value = opts.value;
   }
   if (opts?.content_ids?.length) payload.content_ids = opts.content_ids;
   if (opts?.content_name) payload.content_name = opts.content_name;
-  window.fbq("track", "AddToCart", payload);
+  if (opts?.items?.length) {
+    payload.contents = opts.items.map((item) => ({
+      id: item.item_id,
+      quantity: item.quantity || 1,
+      item_price: item.price,
+    }));
+    payload.num_items = opts.items.reduce((sum, item) => sum + (item.quantity || 1), 0);
+  }
+  return payload;
+}
+
+/** Meta product-page view — catalog ads use this for remarketing. */
+export function trackMetaViewContent(opts?: CartTrackOpts) {
+  trackMetaEvent("ViewContent", catalogPayload(opts));
+}
+
+/** Meta standard event — fires on every successful new cart line. */
+export function trackMetaAddToCart(opts?: CartTrackOpts) {
+  trackMetaEvent("AddToCart", catalogPayload(opts));
 }
 
 /** Meta standard Purchase — once per order (caller guards duplicates). */
@@ -179,45 +275,25 @@ export function trackMetaPurchase(opts: {
   transactionId: string;
   value?: number;
   currency?: string;
+  content_ids?: string[];
+  items?: AnalyticsItem[];
 }) {
-  if (!fbqReady()) return;
-  const payload: Record<string, unknown> = {
-    currency: currencyOf(opts),
-  };
+  const payload = catalogPayload({
+    value: typeof opts.value === "number" && Number.isFinite(opts.value) ? opts.value : 0,
+    currency: opts.currency,
+    content_ids: opts.content_ids,
+    items: opts.items,
+  });
   if (opts.transactionId) payload.order_id = opts.transactionId;
-  if (typeof opts.value === "number" && Number.isFinite(opts.value)) {
-    payload.value = opts.value;
-  } else {
-    // Meta expects value on Purchase; 0 keeps the event valid when total is unknown
-    payload.value = 0;
-  }
-  window.fbq("track", "Purchase", payload);
+  trackMetaEvent("Purchase", payload);
 }
 
 export function trackMetaInitiateCheckout(opts?: CartTrackOpts) {
-  if (!fbqReady()) return;
-  const payload: Record<string, unknown> = {
-    currency: currencyOf(opts),
-  };
-  if (typeof opts?.value === "number" && Number.isFinite(opts.value)) {
-    payload.value = opts.value;
-  }
-  if (opts?.content_ids?.length) payload.content_ids = opts.content_ids;
-  if (opts?.content_name) payload.content_name = opts.content_name;
-  window.fbq("track", "InitiateCheckout", payload);
+  trackMetaEvent("InitiateCheckout", catalogPayload(opts));
 }
 
 export function trackMetaAddToWishlist(opts?: CartTrackOpts) {
-  if (!fbqReady()) return;
-  const payload: Record<string, unknown> = {
-    currency: currencyOf(opts),
-  };
-  if (typeof opts?.value === "number" && Number.isFinite(opts.value)) {
-    payload.value = opts.value;
-  }
-  if (opts?.content_ids?.length) payload.content_ids = opts.content_ids;
-  if (opts?.content_name) payload.content_name = opts.content_name;
-  window.fbq("track", "AddToWishlist", payload);
+  trackMetaEvent("AddToWishlist", catalogPayload(opts));
 }
 
 /** Google Ads conversion + GA4 `add_to_cart` + Meta AddToCart. */
@@ -233,6 +309,8 @@ export function trackPurchase(transactionId: string, value?: number) {
     typeof value === "number" && Number.isFinite(value)
       ? value
       : consumePurchaseValue();
+  const items = consumePurchaseItems();
+  const contentIds = items.map((item) => item.item_id).filter(Boolean);
   trackGoogleAdsPurchase({
     transactionId,
     value: resolved,
@@ -242,8 +320,15 @@ export function trackPurchase(transactionId: string, value?: number) {
     transactionId,
     value: resolved,
     currency: "INR",
+    items,
   });
-  trackMetaPurchase({ transactionId, value: resolved, currency: "INR" });
+  trackMetaPurchase({
+    transactionId,
+    value: resolved,
+    currency: "INR",
+    content_ids: contentIds,
+    items,
+  });
 }
 
 /** Cart → checkout click: GA4 `begin_checkout` + Meta InitiateCheckout. */

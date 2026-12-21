@@ -347,6 +347,7 @@ export type StoreBlogPost = {
   tags?: string[];
   publishedAt?: string;
   seo?: { metaTitle?: string; metaDescription?: string };
+  status?: string;
 };
 
 export type StoreCmsPage = {

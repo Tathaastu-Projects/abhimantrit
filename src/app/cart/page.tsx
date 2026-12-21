@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { trackBeginCheckout } from "@/lib/analytics";
+import { catalogContentId, trackBeginCheckout } from "@/lib/analytics";
 import { useCartStore } from "@/lib/cart-store";
 import { formatINR } from "@/lib/format";
 export default function CartPage() {
@@ -39,9 +39,9 @@ export default function CartPage() {
     trackBeginCheckout({
       value,
       currency: "INR",
-      content_ids: items.map((i) => i.productId),
+      content_ids: items.map((i) => catalogContentId(i) || i.productId),
       items: items.map((i) => ({
-        item_id: i.productId,
+        item_id: catalogContentId(i) || i.productId,
         item_name: i.title,
         price: i.unitSalePrice,
         quantity: i.qty,

@@ -8,7 +8,7 @@ import { useAuthStore } from "@/lib/auth-store";
 import { formatINR, resolveImageUrl } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { CartUpsell } from "@/components/cart/CartUpsell";
-import { trackBeginCheckout } from "@/lib/analytics";
+import { catalogContentId, trackBeginCheckout } from "@/lib/analytics";
 
 /** Payment methods available at checkout (Easebuzz online payment). */
 const PAYMENT_METHODS = [
@@ -54,9 +54,9 @@ export function MiniCartDrawer() {
     trackBeginCheckout({
       value: subtotal,
       currency: "INR",
-      content_ids: items.map((i) => i.productId),
+      content_ids: items.map((i) => catalogContentId(i) || i.productId),
       items: items.map((i) => ({
-        item_id: i.productId,
+        item_id: catalogContentId(i) || i.productId,
         item_name: i.title,
         price: i.unitSalePrice,
         quantity: i.qty,

@@ -159,17 +159,40 @@ export default function RefundPolicyPage() {
       <p>We will communicate any further steps required to resolve the issue.</p>
 
       <h2>6. Order Cancellation</h2>
-      <p>Customers may request cancellation by contacting us through our official customer support channels.</p>
+      <p>
+        Customers can cancel an order directly from <strong>My Account → Orders</strong> or the{" "}
+        <Link href="/track-order">Track Order</Link> page at any time <strong>before delivery</strong>.
+      </p>
       <ul>
         <li>
-          <strong>Before dispatch:</strong> Cancellation requests received before the order has been
-          dispatched may be eligible for cancellation and a refund, subject to the applicable order
-          conditions.
+          <strong>When you can cancel (anytime before delivery):</strong> Orders in{" "}
+          <em>Placed</em>, <em>Confirmed</em>, <em>Packed</em>, or <em>Shipped</em> status can be
+          cancelled directly online before the order is marked delivered. If a shipment has already
+          been dispatched, we will request the courier to intercept or stop delivery.
         </li>
         <li>
-          <strong>After dispatch:</strong> Once an order has been dispatched, cancellation may no
-          longer be possible through the ordinary order cancellation process. Customers may contact us
-          to understand the available options under our return and refund policy.
+          <strong>After delivery:</strong> Once an order has been delivered, it cannot be
+          cancelled. Eligible orders can instead use our <strong>Return or Replacement</strong>{" "}
+          option within <strong>7 days</strong> of delivery.
+        </li>
+        <li>
+          <strong>Refund for paid orders:</strong>
+          <ul>
+            <li>
+              <strong>Online payment (UPI, Card, NetBanking):</strong> Refund is automatically
+              initiated to your original payment method when you cancel, and usually reflects in
+              your bank/UPI/card account within <strong>5–7 business days</strong> (depending on
+              your bank or payment provider).
+            </li>
+            <li>
+              <strong>Wallet payment:</strong> Refund is reviewed and credited back to your
+              wallet by our support team.
+            </li>
+            <li>
+              <strong>Cash on Delivery (COD):</strong> No payment was collected, so no refund is
+              needed.
+            </li>
+          </ul>
         </li>
         <li>
           <strong>Orders that cannot be fulfilled:</strong> If we cancel an order because a product is

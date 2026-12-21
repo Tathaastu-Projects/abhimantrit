@@ -218,6 +218,8 @@ export async function getBlogs(page = 1, limit = 12) {
   try {
     const res = await apiFetch<ApiResult<StoreBlogPost[]>>(
       `/api/store/blogs?page=${page}&limit=${limit}`,
+      undefined,
+      { fresh: true },
     );
     return { posts: res.data || [], pagination: res.pagination };
   } catch {
@@ -227,7 +229,9 @@ export async function getBlogs(page = 1, limit = 12) {
 
 export async function getBlogBySlug(slug: string): Promise<StoreBlogPost | null> {
   try {
-    const res = await apiFetch<ApiResult<StoreBlogPost>>(`/api/store/blogs/${slug}`);
+    const res = await apiFetch<ApiResult<StoreBlogPost>>(`/api/store/blogs/${slug}`, undefined, {
+      fresh: true,
+    });
     return res.data;
   } catch {
     return null;

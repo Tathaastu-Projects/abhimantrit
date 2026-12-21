@@ -86,6 +86,7 @@ export function CartUpsell({ currentSlug }: { currentSlug?: string | null }) {
                   slug: product.slug,
                   title: product.title,
                   image: resolveImageUrl(img || ""),
+                  sku: product.sku,
                   variantId: null,
                   unitSalePrice: sale,
                   unitMrp: mrp,

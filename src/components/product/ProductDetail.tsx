@@ -109,6 +109,7 @@ export function ProductDetail({
       slug: productUrlKey(product),
       title: product.title,
       image: resolveImageUrl(activeImage),
+      sku: selected?.sku || product.sku,
       variantId: selected?._id || null,
       variantLabel: selected?.label,
       unitSalePrice: sale,
@@ -167,7 +168,13 @@ export function ProductDetail({
       >
         {inCart ? "Checkout" : "Buy Now"}
       </button>
-      <WishlistButton productId={product._id} />
+      <WishlistButton
+        productId={product._id}
+        sku={selected?.sku || product.sku}
+        slug={productUrlKey(product)}
+        title={product.title}
+        value={sale}
+      />
     </>
   );
 

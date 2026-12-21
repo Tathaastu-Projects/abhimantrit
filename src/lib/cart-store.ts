@@ -2,13 +2,14 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { trackAddToCart } from "@/lib/analytics";
+import { catalogContentId, trackAddToCart } from "@/lib/analytics";
 
 export type CartItem = {
   productId: string;
   slug: string;
   title: string;
   image: string;
+  sku?: string;
   variantId?: string | null;
   variantLabel?: string;
   unitSalePrice: number;
@@ -117,14 +118,15 @@ export const useCartStore = create<CartState>()(
         if (added) {
           const quantity = Math.min(qty, item.maxQty ?? 99);
           const price = item.unitSalePrice || 0;
+          const contentId = catalogContentId(item);
           trackAddToCart({
             value: price * quantity,
             currency: "INR",
-            content_ids: [item.productId],
+            content_ids: contentId ? [contentId] : [item.productId],
             content_name: item.title,
             items: [
               {
-                item_id: item.productId,
+                item_id: contentId || item.productId,
                 item_name: item.title,
                 price,
                 quantity,

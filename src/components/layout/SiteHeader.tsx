@@ -119,7 +119,16 @@ const MAIN_NAV: NavItem[] = [
   { id: "pyramids", label: "Pyramids", href: "/pyramids" },
   { id: "mala", label: "Mala", href: "/mala" },
   { id: "photo-frames", label: "Photo Frames", href: "/photo-frames" },
+  { id: "blog", label: "Blog", href: "/blog" },
 ];
+
+function withBlogNav(items: NavItem[]): NavItem[] {
+  const hasBlog = items.some((item) => {
+    const href = String(item.href || "").replace(/\/$/, "");
+    return href === "/blog" || /^blog$/i.test(String(item.label || "").trim());
+  });
+  return hasBlog ? items : [...items, { id: "blog", label: "Blog", href: "/blog" }];
+}
 
 function useActiveNavId(items: NavItem[]) {
   const pathname = usePathname() || "/";
@@ -137,7 +146,7 @@ function useActiveNavId(items: NavItem[]) {
 
 function navLinkClass(active: boolean) {
   return cn(
-    "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium tracking-wide transition whitespace-nowrap xl:text-[13px]",
+    "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1.5 text-xs font-medium tracking-wide transition whitespace-nowrap xl:px-2.5 xl:text-[13px]",
     active
       ? "bg-[#F3B754] text-ink font-semibold shadow-sm shadow-[#F3B754]/30"
       : "text-ink hover:bg-mist hover:text-forest",
@@ -146,7 +155,7 @@ function navLinkClass(active: boolean) {
 
 function navLinkClassOverVideo(active: boolean) {
   return cn(
-    "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium tracking-wide transition whitespace-nowrap xl:text-[13px]",
+    "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1.5 text-xs font-medium tracking-wide transition whitespace-nowrap xl:px-2.5 xl:text-[13px]",
     active
       ? "bg-[#F3B754] !text-ink font-semibold shadow-sm shadow-[#F3B754]/30"
       : "!text-white hover:bg-white/15 drop-shadow-[0_1px_3px_rgba(0,0,0,0.55)]",
@@ -179,7 +188,7 @@ function SiteHeaderInner({ menu, logoSrc, headerBar }: Props) {
         columns: item.columns?.filter((col) => !/price/i.test(col.title || "")),
       }),
     );
-    return (primary.length ? primary : MAIN_NAV) as NavItem[];
+    return withBlogNav((primary.length ? primary : MAIN_NAV) as NavItem[]);
   }, [menu]);
   const activeId = useActiveNavId(navItems);
   const pathname = usePathname() || "/";
@@ -386,7 +395,7 @@ function SiteHeaderShell({
             />
           ) : (
           <nav
-            className="hidden min-w-0 items-center justify-center gap-1 overflow-visible lg:flex xl:gap-1.5"
+            className="hidden min-w-0 items-center justify-center gap-0.5 overflow-visible lg:flex xl:gap-1"
             aria-label="Category Tabs"
             onMouseLeave={() => setHoverId(null)}
           >

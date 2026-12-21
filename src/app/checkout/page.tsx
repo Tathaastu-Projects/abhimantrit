@@ -11,7 +11,7 @@ import {
   initiateEasebuzzPayment,
   validateCoupon,
 } from "@/lib/api";
-import { stashPurchaseValue } from "@/lib/analytics";
+import { catalogContentId, stashPurchaseItems, stashPurchaseValue } from "@/lib/analytics";
 import { BUSINESS } from "@/lib/business";
 import { formatINR, resolveImageUrl } from "@/lib/format";
 import { checkoutLoginHref } from "@/lib/requireCheckoutLogin";
@@ -225,6 +225,15 @@ export default function CheckoutPage() {
       paymentToken = order.paymentToken || "";
       // So success page can fire purchase with a real value (GA4 / Ads / Meta)
       stashPurchaseValue(total);
+      stashPurchaseItems(
+        items.map((item) => ({
+          item_id: catalogContentId(item) || item.productId,
+          item_name: item.title,
+          price: item.unitSalePrice,
+          quantity: item.qty,
+          item_variant: item.variantLabel || undefined,
+        })),
+      );
 
       if (paymentMethod === "online") {
         if (!paymentToken) {

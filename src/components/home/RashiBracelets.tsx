@@ -269,6 +269,7 @@ function RashiCard({
       slug: product!.slug,
       title: product!.title,
       image: img.url,
+      sku: activeVariant?.sku || product!.sku,
       variantId: activeVariant?._id || null,
       variantLabel: activeVariant?.label,
       unitSalePrice: activeVariant?.salePrice || sale,

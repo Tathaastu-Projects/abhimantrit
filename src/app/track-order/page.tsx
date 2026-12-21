@@ -163,7 +163,15 @@ export function OrderTimeline({
             <p className="text-xs">Reason: {order.cancellationReason}</p>
           ) : null}
           {order.refundStatus && order.refundStatus !== "not_required" ? (
-            <p className="text-xs capitalize">Refund status: {order.refundStatus}</p>
+            <p className="text-xs">
+              Refund status:{" "}
+              <span className="font-medium capitalize">{order.refundStatus}</span>
+              {order.refundStatus === "refunded"
+                ? " — initiated to your original payment method (usually reflects in 5–7 business days)."
+                : order.refundStatus === "pending"
+                  ? " — our team is reviewing and processing your refund."
+                  : ""}
+            </p>
           ) : null}
         </div>
       ) : (

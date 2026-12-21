@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getBoughtTogetherProducts, getProductBySlug, getRelatedProducts } from "@/lib/api";
 import { ProductDetail } from "@/components/product/ProductDetail";
+import { ProductViewTracker } from "@/components/analytics/ProductViewTracker";
 import { productUrlKey } from "@/lib/format";
 import { stripHtml } from "@/lib/richText";
 
@@ -47,7 +48,17 @@ export default async function ProductPage({ params }: Props) {
     getRelatedProducts(canonical, 8),
     getBoughtTogetherProducts(canonical, 4),
   ]);
+  const sale = product.effectiveSalePrice ?? product.salePrice;
   return (
-    <ProductDetail product={product} related={related} boughtTogether={boughtTogether} />
+    <>
+      <ProductViewTracker
+        productId={product._id}
+        sku={product.sku}
+        slug={canonical}
+        title={product.title}
+        value={sale}
+      />
+      <ProductDetail product={product} related={related} boughtTogether={boughtTogether} />
+    </>
   );
 }

@@ -28,7 +28,7 @@ function refundExpectation(order: StoreOrder) {
   const method = String(order.paymentMethod || "").toLowerCase();
   const payStatus = String(order.paymentStatus || "").toLowerCase();
   if (method === "online" && payStatus === "paid") {
-    return "Paid online — your refund will be initiated automatically to your original payment method.";
+    return "Paid online — refund is automatically initiated to your original UPI/Card/Bank account and usually reflects within 5–7 business days.";
   }
   if (method === "wallet" && payStatus === "paid") {
     return "Paid via Wallet — our team will credit the refund back to your wallet shortly.";
@@ -188,9 +188,15 @@ export function CancelOrderModal({
             />
           </label>
 
-          <div className="rounded-2xl border border-forest/10 bg-white/75 px-4 py-3 text-xs leading-relaxed text-ink-soft">
-            <span className="font-semibold text-forest">Refund info: </span>
-            {refundExpectation(order)}
+          <div className="rounded-2xl border border-forest/10 bg-white/75 px-4 py-3 text-xs leading-relaxed text-ink-soft space-y-1">
+            <p>
+              <span className="font-semibold text-forest">Cancellation window: </span>
+              Orders can be cancelled anytime before delivery (until marked delivered).
+            </p>
+            <p>
+              <span className="font-semibold text-forest">Refund info: </span>
+              {refundExpectation(order)}
+            </p>
           </div>
 
           {error ? <p className="text-sm text-sale">{error}</p> : null}

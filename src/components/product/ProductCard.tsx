@@ -128,6 +128,7 @@ export function ProductCard({
       slug: productUrlKey(product),
       title: product.title,
       image: img.url,
+      sku: variant?.sku || product.sku,
       variantId: variant?._id || null,
       variantLabel: variant?.label,
       unitSalePrice: variant?.salePrice || sale,

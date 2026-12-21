@@ -6,7 +6,7 @@ import {
   getWishlist,
   removeFromWishlist,
 } from "@/lib/api";
-import { trackAddToWishlist } from "@/lib/analytics";
+import { catalogContentId, trackAddToWishlist } from "@/lib/analytics";
 import { getGuestId, useAuthStore } from "@/lib/auth-store";
 import { cn } from "@/lib/cn";
 
@@ -29,7 +29,19 @@ function HeartIcon({ filled }: { filled: boolean }) {
   );
 }
 
-export function WishlistButton({ productId }: { productId: string }) {
+export function WishlistButton({
+  productId,
+  sku,
+  slug,
+  title,
+  value,
+}: {
+  productId: string;
+  sku?: string;
+  slug?: string;
+  title?: string;
+  value?: number;
+}) {
   const token = useAuthStore((s) => s.token);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -68,9 +80,12 @@ export function WishlistButton({ productId }: { productId: string }) {
     try {
       if (next) {
         await addToWishlist(productId, auth);
+        const contentId = catalogContentId({ sku, slug, productId });
         trackAddToWishlist({
-          content_ids: [productId],
-          items: [{ item_id: productId, item_name: productId, quantity: 1 }],
+          content_ids: [contentId || productId],
+          content_name: title,
+          value,
+          items: [{ item_id: contentId || productId, item_name: title || productId, price: value, quantity: 1 }],
         });
       } else {
         await removeFromWishlist(productId, auth);

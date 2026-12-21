@@ -30,9 +30,10 @@ export default async function BlogIndexPage() {
 
   return (
     <div className="container-pad py-12">
-      <h1 className="font-display text-4xl md:text-5xl">Journal</h1>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-pink">Blog</p>
+      <h1 className="mt-2 font-display text-4xl md:text-5xl">Journal</h1>
       <p className="mt-3 max-w-2xl text-ink-soft">
-        Guides on Rudraksha, gemstones and intention-led living from Tathaastu.
+        Guides on Rudraksha, gemstones and intention-led living from Siddhmantrit.
       </p>
 
       {!posts.length ? (
@@ -51,9 +52,21 @@ export default async function BlogIndexPage() {
                 className="aspect-[16/10] w-full bg-[#f3f3f3]"
               />
               <div className="p-5">
-                <h2 className="font-display text-2xl">{post.title}</h2>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-pink">
+                  {post.tags?.[0] || "Journal"}
+                </p>
+                <h2 className="mt-2 font-display text-2xl">{post.title}</h2>
                 {post.excerpt ? (
                   <p className="mt-2 line-clamp-3 text-sm text-ink-soft">{post.excerpt}</p>
+                ) : null}
+                {post.publishedAt ? (
+                  <p className="mt-3 text-xs text-ink-soft">
+                    {new Date(post.publishedAt).toLocaleDateString("en-IN", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </p>
                 ) : null}
               </div>
             </Link>
