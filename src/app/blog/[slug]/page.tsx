@@ -104,7 +104,7 @@ export default async function BlogPostPage({ params }: Props) {
               {related.map((item) => (
                 <Link
                   key={item._id}
-                  href={`/blog/${item.slug}`}
+                  href={`/blog/${encodeURIComponent(item.slug || item._id)}`}
                   className="overflow-hidden rounded-2xl border border-[var(--border)] bg-white transition hover:-translate-y-0.5"
                 >
                   <BlogCover

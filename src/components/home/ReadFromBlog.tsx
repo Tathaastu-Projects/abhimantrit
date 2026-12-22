@@ -42,6 +42,7 @@ function formatDate(value?: string) {
 /** Read From Our Blog — after Certified & Authentic */
 export function ReadFromBlog({ posts }: { posts?: StoreBlogPost[] }) {
   const list = (posts || []).slice(0, 3).map((post, i) => ({
+    id: post._id,
     slug: post.slug,
     title: post.title,
     category: post.tags?.[0] || "Journal",
@@ -71,8 +72,8 @@ export function ReadFromBlog({ posts }: { posts?: StoreBlogPost[] }) {
       <div className="container-pad mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
         {list.map((post) => (
           <Link
-            key={post.slug}
-            href={`/blog/${post.slug}`}
+            key={post.id || post.slug}
+            href={`/blog/${encodeURIComponent(post.slug || post.id)}`}
             className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-white shadow-[0_1px_0_rgba(15,61,46,0.04)] transition hover:-translate-y-0.5 hover:shadow-md"
           >
             <BlogCover
@@ -105,7 +106,7 @@ export function ReadFromBlog({ posts }: { posts?: StoreBlogPost[] }) {
 
       <div className="mt-6 flex justify-center">
         <Link href="/blog" className="btn btn-primary min-w-[180px] px-10">
-          View all
+          More Blogs
         </Link>
       </div>
     </section>

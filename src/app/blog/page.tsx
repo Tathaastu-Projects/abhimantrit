@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { getBlogs } from "@/lib/api";
+import { getAllBlogs } from "@/lib/api";
 import { resolveBannerUrl } from "@/lib/format";
 import { BlogCover } from "@/components/home/BlogCover";
 import { buildPageMetadata } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
   return buildPageMetadata("blog");
@@ -26,12 +28,15 @@ function videoSrc(post: { playbackUrl?: string; videoUrl?: string }) {
 }
 
 export default async function BlogIndexPage() {
-  const { posts } = await getBlogs(1, 24);
+  const posts = await getAllBlogs();
 
   return (
     <div className="container-pad py-12">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-pink">Blog</p>
-      <h1 className="mt-2 font-display text-4xl md:text-5xl">Journal</h1>
+      <Link href="/" className="text-sm font-medium text-forest hover:underline">
+        ← Back to Home
+      </Link>
+      <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.18em] text-pink">Learn</p>
+      <h1 className="mt-2 font-display text-4xl md:text-5xl">All Blogs</h1>
       <p className="mt-3 max-w-2xl text-ink-soft">
         Guides on Rudraksha, gemstones and intention-led living from Siddhmantrit.
       </p>
@@ -43,31 +48,36 @@ export default async function BlogIndexPage() {
           {posts.map((post) => (
             <Link
               key={post._id}
-              href={`/blog/${post.slug}`}
-              className="overflow-hidden rounded-3xl border border-[var(--border)] bg-white/45 transition hover:-translate-y-0.5"
+              href={`/blog/${encodeURIComponent(post.slug || post._id)}`}
+              className="group flex flex-col overflow-hidden rounded-3xl border border-[var(--border)] bg-white/45 transition hover:-translate-y-0.5 hover:shadow-md"
             >
               <BlogCover
                 image={coverSrc(post)}
                 video={videoSrc(post)}
                 className="aspect-[16/10] w-full bg-[#f3f3f3]"
               />
-              <div className="p-5">
+              <div className="flex flex-1 flex-col p-5">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-pink">
                   {post.tags?.[0] || "Journal"}
                 </p>
-                <h2 className="mt-2 font-display text-2xl">{post.title}</h2>
+                <h2 className="mt-2 font-display text-2xl text-ink">{post.title}</h2>
                 {post.excerpt ? (
                   <p className="mt-2 line-clamp-3 text-sm text-ink-soft">{post.excerpt}</p>
                 ) : null}
-                {post.publishedAt ? (
-                  <p className="mt-3 text-xs text-ink-soft">
-                    {new Date(post.publishedAt).toLocaleDateString("en-IN", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    })}
+                <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+                  <p className="text-xs text-ink-soft">
+                    {post.publishedAt
+                      ? new Date(post.publishedAt).toLocaleDateString("en-IN", {
+                          day: "numeric",
+                          month: "long",
+                          year: "numeric",
+                        })
+                      : ""}
                   </p>
-                ) : null}
+                  <span className="text-xs font-semibold text-forest group-hover:underline">
+                    Read article →
+                  </span>
+                </div>
               </div>
             </Link>
           ))}

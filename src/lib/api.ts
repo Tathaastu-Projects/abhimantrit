@@ -227,11 +227,28 @@ export async function getBlogs(page = 1, limit = 12) {
   }
 }
 
+export async function getAllBlogs() {
+  const all: StoreBlogPost[] = [];
+  let page = 1;
+  let pages = 1;
+  do {
+    const res = await getBlogs(page, 50);
+    all.push(...res.posts);
+    pages = res.pagination?.pages || 1;
+    page += 1;
+  } while (page <= pages);
+  return all;
+}
+
 export async function getBlogBySlug(slug: string): Promise<StoreBlogPost | null> {
   try {
-    const res = await apiFetch<ApiResult<StoreBlogPost>>(`/api/store/blogs/${slug}`, undefined, {
-      fresh: true,
-    });
+    const res = await apiFetch<ApiResult<StoreBlogPost>>(
+      `/api/store/blogs/${encodeURIComponent(slug)}`,
+      undefined,
+      {
+        fresh: true,
+      },
+    );
     return res.data;
   } catch {
     return null;

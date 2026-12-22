@@ -77,6 +77,7 @@ function sanitizeAttrs(tag: string, attrText: string) {
   if (tag === "video") {
     if (!attrs.includes("controls")) attrs.push("controls");
     if (!attrs.includes("playsinline")) attrs.push("playsinline");
+    if (!attrs.some((item) => item.startsWith("preload="))) attrs.push('preload="metadata"');
   }
   return attrs.length ? ` ${attrs.join(" ")}` : "";
 }

@@ -50,7 +50,7 @@ export function BlogTeasers({ posts }: { posts: StoreBlogPost[] }) {
           View all
         </Link>
       </div>
-      <Link href={`/blog/${featured.slug}`} className="group block">
+      <Link href={`/blog/${encodeURIComponent(featured.slug || featured._id)}`} className="group block">
         {featured.coverImage ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -69,7 +69,7 @@ export function BlogTeasers({ posts }: { posts: StoreBlogPost[] }) {
       {rest.length ? (
         <div className="mt-8 grid gap-6 md:grid-cols-2">
           {rest.slice(0, 2).map((post) => (
-            <Link key={post._id} href={`/blog/${post.slug}`} className="group block">
+            <Link key={post._id} href={`/blog/${encodeURIComponent(post.slug || post._id)}`} className="group block">
               {post.coverImage ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
