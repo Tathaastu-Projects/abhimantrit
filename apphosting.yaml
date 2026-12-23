@@ -1,0 +1,53 @@
+# Firebase App Hosting config (public, non-secret values only).
+# PORT is set by App Hosting automatically, so it is not listed here.
+env:
+  - variable: NEXT_PUBLIC_API_URL
+    value: https://storebackend.abhimantritstore.com
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_SITE_URL
+    value: https://abhimantritstore.com
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+    value: AIzaSyClMoCheAmS8NJ3wmQKXpvzaADq4YfWH0k
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+    value: tathasstu-335a6.firebaseapp.com
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    value: tathasstu-335a6
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+    value: tathasstu-335a6.firebasestorage.app
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+    value: "436996184505"
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_APP_ID
+    value: 1:436996184505:web:0e1200dcdd0145bc773e68
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID
+    value: G-3LS2EQ3NL7
+    availability:
+      - BUILD
+      - RUNTIME
+  - variable: NEXT_PUBLIC_FIREBASE_PHONE_TEST_MODE
+    value: "false"
+    availability:
+      - BUILD
+      - RUNTIME

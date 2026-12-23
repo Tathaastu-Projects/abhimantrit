@@ -14,6 +14,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import type { MenuItem, MenuLink, StoreMenu } from "@/types/product";
 import { useCartStore } from "@/lib/cart-store";
 import { useAuthStore } from "@/lib/auth-store";
+import { useWishlistStore } from "@/lib/wishlist-store";
 import { SearchBox } from "@/components/layout/SearchBox";
 import { SeamlessMarquee } from "@/components/ui/SeamlessMarquee";
 import { cn } from "@/lib/cn";
@@ -229,8 +230,15 @@ function SiteHeaderShell({
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const count = useCartStore((s) => s.items.reduce((n, i) => n + i.qty, 0));
   const customer = useAuthStore((s) => s.customer);
+  const authToken = useAuthStore((s) => s.token);
+  const wishlistCount = useWishlistStore((s) => s.ids.length);
+  const ensureWishlistLoaded = useWishlistStore((s) => s.ensureLoaded);
 
   useEffect(() => setMounted(true), []);
+
+  useEffect(() => {
+    void ensureWishlistLoaded(authToken);
+  }, [ensureWishlistLoaded, authToken]);
 
   useEffect(() => {
     setSearchOpen(false);
@@ -464,21 +472,33 @@ function SiteHeaderShell({
             </Link>
             <Link
               href="/wishlist"
-              className={cn("header-icon-btn hidden sm:inline-flex", transparent && "header-icon-btn--on-video")}
-              aria-label="Wishlist"
+              className={cn(
+                "header-icon-btn header-icon-btn--heart relative hidden sm:inline-flex",
+                transparent && "header-icon-btn--on-video",
+              )}
+              aria-label={mounted && wishlistCount > 0 ? `Wishlist (${wishlistCount})` : "Wishlist"}
+              data-fly-target="wishlist"
             >
               <HeartIcon />
+              {mounted && wishlistCount > 0 ? (
+                <span className="header-wishlist-badge absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-bold">
+                  {wishlistCount > 99 ? "99+" : wishlistCount}
+                </span>
+              ) : null}
             </Link>
             <button
               type="button"
               className={cn("header-icon-btn relative inline-flex", transparent && "header-icon-btn--on-video")}
               aria-label="Cart"
+              data-fly-target="cart"
               onClick={() => useCartStore.getState().openDrawer()}
             >
               <CartIcon />
-              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-forest px-1 text-[10px] font-bold text-white">
-                {mounted ? count : 0}
-              </span>
+              {mounted && count > 0 ? (
+                <span className="header-cart-badge absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[10px] font-bold">
+                  {count > 99 ? "99+" : count}
+                </span>
+              ) : null}
             </button>
             {searchOpen ? null : (
               <SearchBox
@@ -840,21 +860,34 @@ function MenuIcon() {
   );
 }
 
+const ICON_PROPS = {
+  width: 20,
+  height: 20,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.7,
+  strokeLinecap: "round" as const,
+  strokeLinejoin: "round" as const,
+  "aria-hidden": true,
+};
+
 function UserIcon() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <circle cx="12" cy="8" r="3.5" />
-      <path d="M5 19c1.6-3.6 4.2-5.2 7-5.2s5.4 1.6 7 5.2" strokeLinecap="round" />
+    <svg {...ICON_PROPS}>
+      <circle cx="12" cy="8.2" r="3.7" fill="currentColor" fillOpacity="0.16" />
+      <path d="M4.8 20a7.2 7.2 0 0 1 14.4 0" />
     </svg>
   );
 }
 
 function HeartIcon() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+    <svg {...ICON_PROPS}>
       <path
-        d="M12 20s-7-4.5-7-10a4.2 4.2 0 0 1 7-3 4.2 4.2 0 0 1 7 3c0 5.5-7 10-7 10z"
-        strokeLinejoin="round"
+        d="M12 20.3s-7.6-4.6-7.6-10.3A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 7.6 2.7c0 5.7-7.6 10.3-7.6 10.3z"
+        fill="currentColor"
+        fillOpacity="0.16"
       />
     </svg>
   );
@@ -862,20 +895,20 @@ function HeartIcon() {
 
 function WalletIcon() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-      <rect x="3" y="6" width="18" height="13" rx="2.5" />
-      <path d="M3 10h18" strokeLinecap="round" />
-      <circle cx="16.5" cy="14.5" r="1.25" fill="currentColor" stroke="none" />
+    <svg {...ICON_PROPS}>
+      <path d="M5.5 7.2 15.6 4.3a1.2 1.2 0 0 1 1.5 1.15V7.2" />
+      <rect x="3.5" y="7.2" width="17" height="12.3" rx="2.6" fill="currentColor" fillOpacity="0.16" />
+      <path d="M20.5 11.2h-3.6a2.15 2.15 0 0 0 0 4.3h3.6" />
+      <circle cx="16.9" cy="13.35" r="0.9" fill="currentColor" stroke="none" />
     </svg>
   );
 }
 
 function CartIcon() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <path d="M4 6h2l1.2 2M8 8h11l-1.4 8H8.6L7 8" strokeLinejoin="round" />
-      <circle cx="10" cy="19" r="1.4" fill="currentColor" stroke="none" />
-      <circle cx="17" cy="19" r="1.4" fill="currentColor" stroke="none" />
+    <svg {...ICON_PROPS}>
+      <path d="M5.6 8.2h12.8l-1 11.1a1.4 1.4 0 0 1-1.4 1.3H8a1.4 1.4 0 0 1-1.4-1.3l-1-11.1z" fill="currentColor" fillOpacity="0.2" />
+      <path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" />
     </svg>
   );
 }

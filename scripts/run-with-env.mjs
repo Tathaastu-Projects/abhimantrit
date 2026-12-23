@@ -11,6 +11,8 @@ const envPath = resolve(root, ".env");
 
 function loadDotEnv(filePath) {
   if (!existsSync(filePath)) {
+    // Hosted runs (App Hosting) inject env vars themselves; .env is never deployed.
+    if (process.argv[2] === "start") return;
     console.error(`Missing ${filePath}. Create it from .env.example.`);
     process.exit(1);
   }

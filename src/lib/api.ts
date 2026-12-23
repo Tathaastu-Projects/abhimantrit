@@ -18,6 +18,7 @@ import type {
   StoreReturnType,
   StoreReview,
   WishlistItem,
+  ProductVideo,
 } from "@/types/product";
 
 type ApiResult<T> = {
@@ -354,6 +355,20 @@ export async function getBoughtTogetherProducts(slug: string, limit = 4): Promis
     return res.data || [];
   } catch {
     return [];
+  }
+}
+
+export async function getPdpCommonVideos(): Promise<{ title?: string; videos: ProductVideo[] }> {
+  try {
+    const res = await apiFetch<ApiResult<{ title?: string; videos?: ProductVideo[] }>>(
+      "/api/store/pdp-common-videos",
+    );
+    return {
+      title: res.data?.title || "",
+      videos: Array.isArray(res.data?.videos) ? res.data.videos : [],
+    };
+  } catch {
+    return { title: "", videos: [] };
   }
 }
 

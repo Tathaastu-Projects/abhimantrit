@@ -288,13 +288,6 @@ export default function CheckoutPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-[1.7rem] font-semibold tracking-tight text-forest">Checkout</h1>
-          <p className="mt-1 max-w-xl text-[13px] leading-relaxed text-[#6f6a63]">
-            <span className="font-semibold text-[#0f6b45]">COD</span> available up to{" "}
-            <span className="font-semibold text-[#0b3d2e]">{formatINR(COD_MAX)}</span>. Above that, please{" "}
-            <span className="font-semibold text-[#0f6b45]">pay online</span>.
-            <br />
-            <span className="font-semibold text-[#9a3412]">GST &amp; delivery included. No extra charges.</span>
-          </p>
         </div>
         {!token || !customer ? (
           <div className="flex max-w-xs items-center gap-2.5 rounded-xl border border-[#e8b15a] bg-[#fff4d6] px-3 py-2">

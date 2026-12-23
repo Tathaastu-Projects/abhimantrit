@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { getWishlist, removeFromWishlist } from "@/lib/api";
+import { getWishlist } from "@/lib/api";
 import { getGuestId, useAuthStore } from "@/lib/auth-store";
+import { useWishlistStore } from "@/lib/wishlist-store";
 import { formatINR, resolveImageUrl } from "@/lib/format";
 import type { WishlistItem } from "@/types/product";
 
@@ -14,6 +15,7 @@ function productIdOf(item: WishlistItem) {
 
 export default function WishlistPage() {
   const token = useAuthStore((s) => s.token);
+  const removeWishlistItem = useWishlistStore((s) => s.remove);
   const [items, setItems] = useState<WishlistItem[]>([]);
   const [mounted, setMounted] = useState(false);
   const [error, setError] = useState("");
@@ -86,7 +88,7 @@ export default function WishlistPage() {
                       type="button"
                       className="btn btn-ghost text-sm"
                       onClick={async () => {
-                        await removeFromWishlist(id, { token, guestId: getGuestId() });
+                        await removeWishlistItem(id, token);
                         await load();
                       }}
                     >

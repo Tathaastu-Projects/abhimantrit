@@ -3,6 +3,10 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { catalogContentId, trackAddToCart } from "@/lib/analytics";
+import { flyToHeader } from "@/lib/fly-to-header";
+
+const CART_FLY_SVG =
+  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f3d2e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 8.2h12.8l-1 11.1a1.4 1.4 0 0 1-1.4 1.3H8a1.4 1.4 0 0 1-1.4-1.3l-1-11.1z" fill="#0f3d2e" fill-opacity="0.2"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5"/></svg>';
 
 export type CartItem = {
   productId: string;
@@ -115,6 +119,10 @@ export const useCartStore = create<CartState>()(
             ],
           };
         });
+        if (added && !showDrawer && typeof document !== "undefined") {
+          const source = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          flyToHeader(source, "cart", CART_FLY_SVG);
+        }
         if (added) {
           const quantity = Math.min(qty, item.maxQty ?? 99);
           const price = item.unitSalePrice || 0;

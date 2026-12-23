@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import type { StoreProduct } from "@/types/product";
+import type { ProductVideo, StoreProduct } from "@/types/product";
 import { discountPercent, productHref, productUrlKey, resolveImageUrl } from "@/lib/format";
 import { useCartStore } from "@/lib/cart-store";
 import { ProductCarousel } from "@/components/home/ProductCarousel";
@@ -14,6 +14,7 @@ import { FaqAccordion } from "@/components/home/FaqAccordion";
 import { PincodeCheck } from "@/components/product/PincodeCheck";
 import { ProductInfoAccordion } from "@/components/product/ProductInfoAccordion";
 import { ProductAPlus } from "@/components/product/ProductAPlus";
+import { ProductVideos } from "@/components/product/ProductVideos";
 import { cn } from "@/lib/cn";
 import { stripHtml } from "@/lib/richText";
 import { formatINR } from "@/lib/format";
@@ -34,10 +35,12 @@ export function ProductDetail({
   product,
   related,
   boughtTogether = [],
+  commonVideos,
 }: {
   product: StoreProduct;
   related: StoreProduct[];
   boughtTogether?: StoreProduct[];
+  commonVideos?: { title?: string; videos: ProductVideo[] };
 }) {
   const productFaqs = (product.faqs || []).filter(
     (f) => String(f?.question || "").trim() && String(f?.answer || "").trim(),
@@ -195,16 +198,12 @@ export function ProductDetail({
 
         <div className="grid w-full items-start gap-4 lg:grid-cols-2 lg:gap-6 xl:gap-8">
           <div className="w-full min-w-0 lg:sticky lg:top-20 lg:self-start">
-            <div className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-start gap-2 sm:gap-2.5">
-              <div className="w-full overflow-hidden rounded-2xl bg-[#f6f3ee] ring-1 ring-black/[0.04]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={resolveImageUrl(activeImage)}
-                  alt={product.title}
-                  className="block h-auto w-full"
-                />
-              </div>
-
+            <div
+              className={cn(
+                "grid w-full items-start gap-2 sm:gap-2.5",
+                images.length > 1 ? "grid-cols-[auto_minmax(0,1fr)]" : "grid-cols-1",
+              )}
+            >
               {images.length > 1 ? (
                 <div className="flex max-h-[min(78vh,640px)] w-[3.75rem] flex-col gap-1.5 overflow-y-auto overscroll-contain sm:w-[4.25rem] sm:gap-2">
                   {images.slice(0, 8).map((img) => (
@@ -229,6 +228,15 @@ export function ProductDetail({
                   ))}
                 </div>
               ) : null}
+
+              <div className="w-full overflow-hidden rounded-2xl bg-[#f6f3ee] ring-1 ring-black/[0.04]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={resolveImageUrl(activeImage)}
+                  alt={product.title}
+                  className="block h-auto w-full"
+                />
+              </div>
             </div>
           </div>
 
@@ -348,6 +356,8 @@ export function ProductDetail({
               />
             ) : null}
 
+            <ProductVideos videos={product.videos} />
+
             <div className="mt-3 -mx-1 flex gap-2 overflow-x-auto overscroll-x-contain px-1 pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {TRUST.map((t) => (
                 <div
@@ -429,6 +439,11 @@ export function ProductDetail({
       ) : null}
 
       <div className="border-t border-[var(--border)] bg-[#faf8f5]">
+        <ProductVideos
+          videos={commonVideos?.videos}
+          title={commonVideos?.title}
+          variant="section"
+        />
         <ProductCarousel title="You may also like" products={related} limit={4} variant="related" />
       </div>
 
@@ -476,14 +491,6 @@ export function ProductDetail({
                 Add to Cart
               </button>
             )}
-            <button
-              type="button"
-              disabled={outOfStock}
-              onClick={() => addToCart(true)}
-              className={cn(BTN_BUY, "sm:min-w-[6.5rem]")}
-            >
-              Buy Now
-            </button>
           </div>
         </div>
       </div>

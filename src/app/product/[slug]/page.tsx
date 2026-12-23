@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { getBoughtTogetherProducts, getProductBySlug, getRelatedProducts } from "@/lib/api";
+import {
+  getBoughtTogetherProducts,
+  getPdpCommonVideos,
+  getProductBySlug,
+  getRelatedProducts,
+} from "@/lib/api";
 import { ProductDetail } from "@/components/product/ProductDetail";
 import { ProductViewTracker } from "@/components/analytics/ProductViewTracker";
 import { productUrlKey } from "@/lib/format";
@@ -44,9 +49,10 @@ export default async function ProductPage({ params }: Props) {
     permanentRedirect(`/product/${canonical}`);
   }
 
-  const [related, boughtTogether] = await Promise.all([
+  const [related, boughtTogether, commonVideos] = await Promise.all([
     getRelatedProducts(canonical, 8),
     getBoughtTogetherProducts(canonical, 4),
+    getPdpCommonVideos(),
   ]);
   const sale = product.effectiveSalePrice ?? product.salePrice;
   return (
@@ -58,7 +64,12 @@ export default async function ProductPage({ params }: Props) {
         title={product.title}
         value={sale}
       />
-      <ProductDetail product={product} related={related} boughtTogether={boughtTogether} />
+      <ProductDetail
+        product={product}
+        related={related}
+        boughtTogether={boughtTogether}
+        commonVideos={commonVideos}
+      />
     </>
   );
 }

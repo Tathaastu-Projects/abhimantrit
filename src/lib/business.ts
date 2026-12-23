@@ -29,8 +29,8 @@ export const BUSINESS = {
   /** Cash on Delivery allowed only when payable total is at or below this amount (INR). */
   codMaxAmount: 1500,
   social: {
-    instagram: "https://www.instagram.com/abhimantrit_tathasstu/",
-    facebook: "",
+    instagram: "https://www.instagram.com/siddhmantrit_tathasstu/",
+    facebook: "https://www.facebook.com/people/Siddmantrit-by-Tathasstu/61595156585612/",
     youtube: "",
   },
 } as const;

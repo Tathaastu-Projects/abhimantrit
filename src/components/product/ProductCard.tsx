@@ -193,7 +193,6 @@ export function ProductCard({
                 <span className="product-card__flag-pct">{discount}%</span>
                 <span className="product-card__flag-off">OFF</span>
               </span>
-              <span className="product-card__flag-sale">SALE</span>
             </div>
           </div>
         ) : null}

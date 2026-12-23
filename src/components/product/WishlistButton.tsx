@@ -1,13 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import {
-  addToWishlist,
-  getWishlist,
-  removeFromWishlist,
-} from "@/lib/api";
+import { useEffect, useRef, useState } from "react";
 import { catalogContentId, trackAddToWishlist } from "@/lib/analytics";
-import { getGuestId, useAuthStore } from "@/lib/auth-store";
+import { useAuthStore } from "@/lib/auth-store";
+import { useWishlistStore } from "@/lib/wishlist-store";
+import { flyToHeader } from "@/lib/fly-to-header";
 import { cn } from "@/lib/cn";
 
 function HeartIcon({ filled }: { filled: boolean }) {
@@ -43,43 +40,24 @@ export function WishlistButton({
   value?: number;
 }) {
   const token = useAuthStore((s) => s.token);
-  const [saved, setSaved] = useState(false);
+  const saved = useWishlistStore((s) => s.ids.includes(productId));
+  const ensureLoaded = useWishlistStore((s) => s.ensureLoaded);
+  const toggleWishlist = useWishlistStore((s) => s.toggle);
   const [busy, setBusy] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const guestId = getGuestId();
-        const items = await getWishlist({ token, guestId });
-        if (cancelled) return;
-        const ids = items.map((i) => {
-          if (typeof i.productId === "string") return i.productId;
-          if (i.productId && typeof i.productId === "object" && "_id" in i.productId) {
-            return String((i.productId as { _id: string })._id);
-          }
-          return String(i.product?._id || "");
-        });
-        setSaved(ids.includes(productId));
-      } catch {
-        /* ignore */
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [productId, token]);
+    void ensureLoaded(token);
+  }, [ensureLoaded, token]);
 
   async function toggle() {
     if (busy) return;
-    const next = !saved;
-    // Instant red / un-red on click
-    setSaved(next);
+    const adding = !saved;
+    if (adding) flyToHeader(buttonRef.current, "wishlist");
     setBusy(true);
-    const auth = { token, guestId: getGuestId() };
     try {
-      if (next) {
-        await addToWishlist(productId, auth);
+      const nowSaved = await toggleWishlist(productId, token);
+      if (adding && nowSaved) {
         const contentId = catalogContentId({ sku, slug, productId });
         trackAddToWishlist({
           content_ids: [contentId || productId],
@@ -87,12 +65,7 @@ export function WishlistButton({
           value,
           items: [{ item_id: contentId || productId, item_name: title || productId, price: value, quantity: 1 }],
         });
-      } else {
-        await removeFromWishlist(productId, auth);
       }
-    } catch {
-      // Revert if API fails
-      setSaved(!next);
     } finally {
       setBusy(false);
     }
@@ -100,6 +73,7 @@ export function WishlistButton({
 
   return (
     <button
+      ref={buttonRef}
       type="button"
       disabled={busy}
       onClick={toggle}

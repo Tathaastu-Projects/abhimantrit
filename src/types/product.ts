@@ -62,6 +62,9 @@ export type ProductContentSections = {
   whyToWear?: string;
   howToWear?: string;
   dharanVidhi?: string;
+  whyToUse?: string;
+  howToUse?: string;
+  sthapitVidhi?: string;
   bestDayToWear?: string;
   productSpecification?: string;
   careInstructions?: string;
@@ -89,6 +92,15 @@ export type APlusModule = {
   imageAlt?: string;
   imagePosition?: "left" | "right";
   items?: APlusModuleItem[];
+};
+
+/** Vertical product videos for the PDP "Watch and Shop" strip (Admin → Products → Product videos). */
+export type ProductVideo = {
+  id?: string;
+  url: string;
+  posterUrl?: string;
+  title?: string;
+  isActive?: boolean;
 };
 
 export type StoreProduct = {
@@ -120,6 +132,7 @@ export type StoreProduct = {
   contentSections?: ProductContentSections;
   /** Visual A+ story modules — product-wise only. */
   aPlusModules?: APlusModule[];
+  videos?: ProductVideo[];
   /** Curated cross-sell product ids (admin). */
   boughtTogetherProductIds?: string[];
   /** Populated by store API when available. */

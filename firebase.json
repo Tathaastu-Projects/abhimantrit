@@ -1,0 +1,16 @@
+{
+  "apphosting": {
+    "backendId": "abhimantrit",
+    "rootDir": ".",
+    "alwaysDeployFromSource": true,
+    "ignore": [
+      "node_modules",
+      ".git",
+      ".next",
+      "out",
+      "brain",
+      ".env",
+      ".env.*"
+    ]
+  }
+}
