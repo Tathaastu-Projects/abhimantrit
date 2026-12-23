@@ -10,12 +10,18 @@ export const GOOGLE_ADS_ADD_TO_CART_SEND_TO =
   "AW-18516618533/BLNACMmo9J4dEKXatP1E";
 
 export const GOOGLE_SITE_VERIFICATION =
-  "1q0gOV2hzSM-mjWuFSl5cAj8uYK3Sp7iKRqlzXzgDxA";
+"hqHCzFB6NYxsT71DO-H6cPvAy511teuS56Ou3EffgNI";
+
+ // "1q0gOV2hzSM-mjWuFSl5cAj8uYK3Sp7iKRqlzXzgDxA";
+
 export const FACEBOOK_DOMAIN_VERIFICATION =
   "jsbcix7vagwql8txpy6t366gesrnf1";
+
+  const PURCHASE_VALUE_KEY = "siddhmantrit-purchase-value";
+  const PURCHASE_ITEMS_KEY = "siddhmantrit-purchase-items";
  
-const PURCHASE_VALUE_KEY = "abhimantrit-purchase-value";
-const PURCHASE_ITEMS_KEY = "abhimantrit-purchase-items";
+//const PURCHASE_VALUE_KEY = "abhimantrit-purchase-value";
+//const PURCHASE_ITEMS_KEY = "abhimantrit-purchase-items";
 
 export type AnalyticsItem = {
   item_id: string;

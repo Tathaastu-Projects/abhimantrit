@@ -44,27 +44,26 @@ export default async function BlogIndexPage() {
       {!posts.length ? (
         <p className="mt-10 text-ink-soft">No posts yet.</p>
       ) : (
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {posts.map((post) => (
             <Link
               key={post._id}
               href={`/blog/${encodeURIComponent(post.slug || post._id)}`}
-              className="group flex flex-col overflow-hidden rounded-3xl border border-[var(--border)] bg-white/45 transition hover:-translate-y-0.5 hover:shadow-md"
+              className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-white shadow-[0_1px_0_rgba(15,61,46,0.04)] transition hover:-translate-y-0.5 hover:shadow-md"
             >
               <BlogCover
                 image={coverSrc(post)}
                 video={videoSrc(post)}
-                className="aspect-[16/10] w-full bg-[#f3f3f3]"
+                className="aspect-[16/11] w-full bg-[#f3f3f3]"
               />
-              <div className="flex flex-1 flex-col p-5">
+              <div className="flex flex-1 flex-col bg-[#fffafb] px-5 pb-5 pt-4">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-pink">
                   {post.tags?.[0] || "Journal"}
                 </p>
-                <h2 className="mt-2 font-display text-2xl text-ink">{post.title}</h2>
-                {post.excerpt ? (
-                  <p className="mt-2 line-clamp-3 text-sm text-ink-soft">{post.excerpt}</p>
-                ) : null}
-                <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+                <h2 className="mt-2 font-display text-lg font-semibold leading-snug text-ink md:text-[1.15rem]">
+                  {post.title}
+                </h2>
+                <div className="mt-auto flex items-center justify-between gap-3 pt-5">
                   <p className="text-xs text-ink-soft">
                     {post.publishedAt
                       ? new Date(post.publishedAt).toLocaleDateString("en-IN", {
@@ -74,8 +73,19 @@ export default async function BlogIndexPage() {
                         })
                       : ""}
                   </p>
-                  <span className="text-xs font-semibold text-forest group-hover:underline">
-                    Read article →
+                  <span
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-forest text-white transition group-hover:bg-forest-deep"
+                    aria-hidden
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+                      <path
+                        d="M5 12h12M13 6l6 6-6 6"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
                   </span>
                 </div>
               </div>

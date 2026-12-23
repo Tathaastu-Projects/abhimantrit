@@ -36,7 +36,7 @@ export function BlogCover({
   }, [play]);
 
   return (
-    <div ref={ref} className={className}>
+    <div ref={ref} className={`relative shrink-0 overflow-hidden ${className || ""}`}>
       {video ? (
         <video
           ref={videoRef}
@@ -47,11 +47,17 @@ export function BlogCover({
           muted
           playsInline
           preload="none"
-          className="h-full w-full object-cover"
+          className="absolute inset-0 h-full w-full object-cover"
         />
       ) : image ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+        <img
+          src={image}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
       ) : null}
     </div>
   );
